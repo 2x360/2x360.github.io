@@ -10,8 +10,8 @@
     />
     <title>Timeline — Minecraft Replay &amp; Clip Editor</title>
     <link rel="icon" href="./assets/icon-4Y_C9dch.png" />
-    <script type="module" crossorigin src="./assets/index-DyETphKi.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D-ucit1-.css">
+    <script type="module" crossorigin src="./assets/index-kzZZoT-q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CJfsAuuj.css">
   </head>
   <body>
     <main>
@@ -154,61 +154,98 @@
           </button>
         </div>
       </section>
-      <div class="daylight">
-        <section class="wrap features" id="features" aria-label="Features">
-          <article>
-            <div class="demo replay" aria-hidden="true">
-              <div class="film"></div>
-              <div class="save-key">F9</div>
-            </div>
-            <h2>Instant replay</h2>
+      <section id="features" class="cut-section" aria-labelledby="cut-title">
+        <div class="wrap cut-layout">
+          <div class="cut-text">
+            <h2 id="cut-title">Reframe <br />the fight.</h2>
             <p>
-              Choose your clip length, then press <kbd>F9</kbd> to save what
-              just happened.
+              Press <kbd>F9</kbd> to save the last minute. Watch the hit at
+              quarter speed or drag the frame to line up a vertical clip.
             </p>
-          </article>
-          <article>
-            <div class="demo flight" aria-hidden="true">
-              <svg viewBox="0 0 300 120" class="path">
-                <path
-                  d="M20 91C78 93 78 31 150 47S226 92 280 27"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-dasharray="4 5"
-                />
-                <path
-                  d="M20 85l6 6-6 6-6-6zM150 41l6 6-6 6-6-6zM280 21l6 6-6 6-6-6z"
-                  fill="var(--accent)"
-                  stroke="none"
-                />
-              </svg>
-              <div class="camera"><i data-lucide="video"></i></div>
+          </div>
+          <div class="modes" role="group" aria-label="Preview format">
+            <button aria-pressed="false" data-cut="wide">
+              <i data-lucide="monitor"></i>Original clip<span>16:9</span>
+            </button>
+            <button aria-pressed="false" data-cut="slow">
+              <i data-lucide="gauge"></i>Slow motion<span>0.25×</span>
+            </button>
+            <button aria-pressed="true" data-cut="portrait">
+              <i data-lucide="smartphone"></i>Vertical short<span>9:16</span>
+            </button>
+          </div>
+          <div class="bench">
+            <div class="monitor" data-mode="portrait">
+              <video
+                muted
+                playsinline
+                preload="none"
+                poster="./assets/cut-HdX1lczo.jpg"
+                aria-label="Timeline arena clip preview"
+              ></video>
+              <div class="gate">
+                <div class="guides"></div>
+                <span class="grip liquid-glass"
+                  ><i data-lucide="move-horizontal"></i
+                ></span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Horizontal position of the portrait crop"
+                class="pan"
+              />
             </div>
-            <h2>Free camera</h2>
-            <p>
-              Fly through a replay, follow another player, or set keyframes for
-              smooth camera moves.
-            </p>
-          </article>
-          <article>
-            <div class="demo editing" aria-hidden="true">
-              <div class="tracks">
-                <div></div>
-                <div></div>
-                <div></div>
-                <i></i>
+            <div class="deck">
+              <div class="deck-controls">
+                <button id="preview-play" class="icon" aria-label="Play clip">
+                  <i data-lucide="play"></i><i data-lucide="pause"></i>
+                </button>
+                <span class="counter"><b>00:02.45</b> / 00:10</span>
+                <span class="cut-hint" aria-live="polite">Drag to reframe</span>
+                <button
+                  class="icon"
+                  id="reset-cut"
+                  aria-label="Reset clip preview"
+                  title="Reset preview"
+                >
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
+              <div class="trim">
+                <div class="clock-marks"></div>
+                <div class="frames"></div>
+                <div class="wave" aria-hidden="true"></div>
+                <div class="needle"></div>
+                <input
+                  type="range"
+                  min="0"
+                  max="9.98"
+                  step=".01"
+                  value="2.45"
+                  aria-label="Scrub the arena clip"
+                />
               </div>
             </div>
-            <h2>In-game editor</h2>
-            <p>
-              Trim clips, adjust speed, mix audio and export a finished video
-              right from Minecraft.
-            </p>
-          </article>
-        </section>
-        <section class="wrap block" id="showcase">
-          <div class="section-head">
-            <h2>Inside Timeline</h2>
+          </div>
+        </div>
+      </section>
+
+      <section id="showcase" class="tour wrap" aria-labelledby="tour-title">
+        <div class="tour-intro">
+          <h2 id="tour-title">Inside Timeline</h2>
+          <p class="lede">
+            Timeline records what happens in your world. Fly through a replay,
+            follow another player or plot a camera path in the editor.
+          </p>
+        </div>
+        <div class="tour-frame">
+          <button class="screen" aria-label="Enlarge screenshot">
+            <img alt="" /><i data-lucide="expand"></i>
+          </button>
+          <div class="tour-bar">
             <div class="nav-pair">
               <button class="icon" aria-label="Previous screenshot">
                 <i data-lucide="arrow-left"></i>
@@ -217,113 +254,226 @@
                 <i data-lucide="arrow-right"></i>
               </button>
             </div>
-          </div>
-          <div class="viewer">
-            <div class="tabs" role="group" aria-label="Screenshots"></div>
-            <button class="screen" aria-label="Enlarge screenshot">
-              <img alt="" /><i data-lucide="expand"></i>
+            <span class="shot-count"></span>
+            <span class="shot-meter" aria-hidden="true"></span>
+            <button class="full-shot">
+              Full size <i data-lucide="expand"></i>
             </button>
           </div>
-          <p aria-live="polite"></p>
-        </section>
-      </div>
-      <div class="dusk">
-        <section class="wrap block" id="changelog" aria-labelledby="log-title">
-          <div class="log-index">
-            <h2 id="log-title">Changelog</h2>
-            <div
-              id="versions"
-              role="group"
-              aria-label="Choose a Timeline release"
-            ></div>
-            <a
-              class="source"
-              href="https://github.com/2x360/Timeline-releases/releases"
-              >GitHub releases <i data-lucide="arrow-up-right"></i
-            ></a>
-            <p class="log-status" role="status" hidden></p>
-          </div>
-          <article class="entry" aria-labelledby="log-tag">
-            <div class="entry-head">
-              <div>
-                <h3 id="log-tag" aria-live="polite"></h3>
-                <div class="metadata">
-                  <time></time><span class="preview-label">Pre-release</span>
-                </div>
-              </div>
-              <button class="btn small" id="get-version">
-                <i data-lucide="download"></i>Download
-              </button>
-            </div>
-            <div class="notes"></div>
-            <a class="source release-source"
-              >View on GitHub <i data-lucide="arrow-up-right"></i
-            ></a>
-          </article>
-        </section>
-      </div>
-      <div class="nightfall">
-        <section class="wrap block" id="installation">
+        </div>
+        <div
+          class="tabs"
+          role="group"
+          aria-label="Explore the in-game interface"
+        ></div>
+        <p class="mobile-caption" aria-live="polite"></p>
+      </section>
+
+      <section class="storage" aria-labelledby="size-title">
+        <div class="wrap storage-layout">
           <div>
-            <h2>Installation</h2>
-            <p>For Minecraft Java Edition on Fabric</p>
+            <h2 id="size-title">How small is a replay?</h2>
+            <p>
+              Timeline stores the world updates your game receives. In a simple
+              singleplayer world, 13.4 seconds of gameplay took up just 206 KB.
+            </p>
+          </div>
+          <div class="measure">
+            <div class="bar-title">
+              <span>Timeline replay</span><b>206 KB</b>
+            </div>
+            <div class="size-track"><span class="tiny"></span></div>
+            <div class="bar-title">
+              <span>Video estimate</span><b id="video-size">16.8 MB</b>
+            </div>
+            <div class="size-track"><span class="large"></span></div>
+            <div
+              class="rates"
+              role="group"
+              aria-label="Estimated video bitrate"
+            >
+              <button aria-pressed="true" data-rate="10">10 Mbps</button>
+              <button aria-pressed="false" data-rate="20">20 Mbps</button>
+              <button aria-pressed="false" data-rate="40">40 Mbps</button>
+              <output id="multiple">81× larger</output>
+            </div>
+            <small
+              >Video estimates exclude audio and container overhead. More
+              players, new chunks and audio can all increase replay size.</small
+            >
+          </div>
+        </div>
+      </section>
+
+      <section id="changelog" class="journal wrap" aria-labelledby="log-title">
+        <div class="journal-header">
+          <h2 id="log-title">Changelog</h2>
+          <a
+            class="quiet-link"
+            href="https://github.com/2x360/Timeline-releases/releases"
+            >GitHub releases <i data-lucide="arrow-up-right"></i
+          ></a>
+        </div>
+        <p class="log-status" role="status" hidden></p>
+        <article class="entry">
+          <div class="release-info">
+            <div class="metadata">
+              <time></time><span class="preview-label">Pre-release</span>
+            </div>
+            <h3 id="log-tag" aria-live="polite"></h3>
+            <label class="jump-label"
+              >Browse releases<select
+                id="versions"
+                aria-label="Choose release notes"
+              ></select
+            ></label>
+            <button class="btn small" id="get-version">
+              <i data-lucide="download"></i>Download
+            </button>
+          </div>
+          <div class="release-body">
+            <div class="notes"></div>
+            <a class="quiet-link release-source"
+              >Full release on GitHub <i data-lucide="arrow-up-right"></i
+            ></a>
+          </div>
+        </article>
+      </section>
+      <section id="installation" class="start" aria-labelledby="start-title">
+        <div class="wrap getting-started">
+          <div class="start-copy">
+            <h2 id="start-title">Get Timeline</h2>
+            <p>
+              For Minecraft Java Edition on Fabric.<br />Works in singleplayer
+              and multiplayer.
+            </p>
             <button class="btn primary" data-download>
               <i data-lucide="download"></i>Download Timeline
             </button>
-            <a class="source" href="#changelog"
-              ><i data-lucide="history"></i>Version history</a
-            >
           </div>
-          <ol>
-            <li>
-              <h3>Install Fabric</h3>
+          <div class="guide">
+            <details open name="how">
+              <summary>Installation<i data-lucide="plus"></i></summary>
+              <ol>
+                <li>
+                  Install
+                  <a href="https://fabricmc.net/use/installer/"
+                    >Fabric Loader</a
+                  >
+                  for your Minecraft version.
+                </li>
+                <li>
+                  Close Minecraft. Put
+                  <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>
+                  and the matching Timeline JAR in your
+                  <code>mods</code> folder. Remove older Timeline JARs first.
+                </li>
+                <li>
+                  Launch the Fabric profile and press <kbd>F7</kbd> to set up
+                  recording and audio.
+                </li>
+              </ol>
               <p>
-                Get
-                <a href="https://fabricmc.net/use/installer/">Fabric Loader</a>
-                and
-                <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for
-                your Minecraft version.
+                For video export, install
+                <a href="https://ffmpeg.org/download.html">FFmpeg</a> and select
+                it in Settings. On Windows, Timeline can download it for you.
               </p>
-            </li>
-            <li>
-              <h3>Add Timeline to your mods folder</h3>
+            </details>
+            <details name="how">
+              <summary>Your first clip<i data-lucide="plus"></i></summary>
+              <ol>
+                <li>
+                  Press <kbd>F9</kbd> after the action. By default the buffer
+                  keeps the last minute. Use <kbd>F10</kbd> to record a full
+                  match.
+                </li>
+                <li>
+                  Open <kbd>F7</kbd> → Library and double-click the clip. Press
+                  <kbd>2</kbd> for free cam or <kbd>3</kbd> to spectate a
+                  player.
+                </li>
+                <li>
+                  Set the start with <kbd>I</kbd> and end with <kbd>O</kbd>.
+                  Press <kbd>L</kbd> to loop the range, then <kbd>X</kbd> to
+                  export. For cuts, text or music, open the editor with
+                  <kbd>Ctrl</kbd> + <kbd>E</kbd>.
+                </li>
+              </ol>
+            </details>
+            <details name="how">
+              <summary>Audio and voice chat<i data-lucide="plus"></i></summary>
               <p>
-                Close Minecraft. Remove any old Timeline JARs, then place the
-                matching JAR in your instance’s <code>mods</code> folder.
+                Choose inputs in Settings → Voice &amp; audio before a match.
+                Mix Minecraft, desktop, microphone and
+                <a href="https://modrinth.com/plugin/simple-voice-chat"
+                  >Simple Voice Chat</a
+                >
+                separately during replay. If you hear the game twice, lower
+                desktop audio.
               </p>
-            </li>
-            <li>
-              <h3>Open your library</h3>
               <p>
-                Launch the Fabric profile and press <kbd>F7</kbd> in-game.
-                Install
-                <a href="https://ffmpeg.org/download.html">FFmpeg</a> for video
-                export and music preview.
+                Enable Voice clipping to say “Timeline clip that” instead of
+                pressing <kbd>F9</kbd>. Recognition runs locally after the first
+                download.
               </p>
-            </li>
-          </ol>
-        </section>
-      </div>
+            </details>
+            <details name="how">
+              <summary>
+                Export quality and sharing<i data-lucide="plus"></i>
+              </summary>
+              <p>
+                Play with lighter graphics and switch on shaders for export.
+                Choose H.264 for sharing, or queue multiple views with
+                <kbd>Q</kbd>. Try 360 FPS blended down to 60 FPS for smoother
+                turns.
+              </p>
+              <p>
+                Share the rendered video. A <code>.timeline</code> file needs
+                the mod, the original Minecraft version and may include player
+                identities.
+              </p>
+            </details>
+            <details name="how">
+              <summary>Files and updates<i data-lucide="plus"></i></summary>
+              <p>
+                Look in <code>Videos/Timeline/</code> for your recordings,
+                projects and exports. Keep the original clips with any saved
+                edits.
+              </p>
+              <p>
+                For a standalone installation, open <kbd>F7</kbd> and choose
+                Install on exit. Check the loaded version in Settings → About.
+                Follow your launcher’s instructions for managed packs.
+              </p>
+            </details>
+            <a
+              href="https://github.com/2x360/Timeline-releases#readme"
+              class="quiet-link"
+              >Read the full guide <i data-lucide="arrow-up-right"></i
+            ></a>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer class="wrap">
-      <a class="brand" href="#home"
-        ><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline home"
-      /></a>
-      <span>© 2026 2x360 (Kiyne) &amp; lwkSlick</span>
-      <small
-        ><a href="https://github.com/ashie404/mc-taiga-dynamic-wallpaper"
-          >Minecraft Taiga by J0SH (ashie404)</a
-        >
-        · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
-        Cropped and blended</small
-      >
-      <a href="https://github.com/2x360/Timeline-releases/releases"
-        >All releases <i data-lucide="arrow-up-right"></i
-      ></a>
-      <a href="https://github.com/2x360/Timeline-releases"
-        >GitHub <i data-lucide="arrow-up-right"></i
-      ></a>
+    <footer class="end">
+      <div class="wrap">
+        <div class="end-bar">
+          <a class="brand" href="#home"
+            ><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline home"
+          /></a>
+          <span>Made by 2x360 (Kiyne) and lwkSlick</span>
+          <a href="#features">Features</a><a href="#changelog">Changelog</a
+          ><a href="https://github.com/2x360/Timeline-releases"
+            >GitHub <i data-lucide="arrow-up-right"></i
+          ></a>
+          <a class="icon" href="#home" aria-label="Back to top"
+            ><i data-lucide="arrow-up"></i
+          ></a>
+        </div>
+        <div class="end-track"><i></i><i></i><i></i></div>
+      </div>
     </footer>
+
     <dialog id="download" aria-labelledby="dl-title">
       <button class="icon close" aria-label="Close downloads">
         <i data-lucide="x"></i>
@@ -365,4 +515,3 @@
     </dialog>
   </body>
 </html>
-
