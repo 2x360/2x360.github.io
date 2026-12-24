@@ -16,53 +16,39 @@
     <meta property="og:title" content="Timeline — Minecraft Replay &amp; Clip Editor">
     <meta property="og:description" content="Save your last moments in Minecraft, change camera angles and edit clips in-game. Download Timeline for Fabric.">
     <meta property="og:url" content="https://2x360.github.io/timeline/">
-    <meta property="og:image" content="https://2x360.github.io/timeline/assets/cut-HdX1lczo.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1280">
-    <meta property="og:image:height" content="720">
-    <meta property="og:image:alt" content="Timeline for Minecraft">
+    <meta property="og:image" content="https://2x360.github.io/timeline/assets/editor-B3fxRIJv.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="Timeline’s in-game replay editor">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Timeline — Minecraft Replay &amp; Clip Editor">
     <meta name="twitter:description" content="Save your last moments in Minecraft, change camera angles and edit clips in-game. Download Timeline for Fabric.">
-    <meta name="twitter:image" content="https://2x360.github.io/timeline/assets/cut-HdX1lczo.jpg">
-    <meta name="twitter:image:alt" content="Timeline for Minecraft">
+    <meta name="twitter:image" content="https://2x360.github.io/timeline/assets/editor-B3fxRIJv.png">
+    <meta name="twitter:image:alt" content="Timeline’s in-game replay editor">
     <link rel="icon" href="./assets/icon-4Y_C9dch.png" />
-    <script type="module" crossorigin src="./assets/index-kzZZoT-q.js?v=3"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CJfsAuuj.css?v=3">
+    <script type="module" crossorigin src="./assets/site.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/site.css">
+    <script type="module" src="./assets/sky.js"></script>
   </head>
   <body>
     <main>
       <section id="home" aria-label="Timeline overview">
-        <video
-          class="reel"
-          muted
-          playsinline
-          loop
-          preload="none"
-          poster="./poster.webp"
-          aria-label="Three Minecraft PvP clips recorded with Timeline"
-        >
-          <source
-            media="(max-width: 760px)"
-            src="./reel-mobile.mp4"
-            type="video/mp4"
-          />
-          <source src="./reel.mp4" type="video/mp4" />
-        </video>
+        <canvas class="sky" aria-hidden="true"></canvas>
         <header class="wrap">
           <a href="#home" class="brand"
             ><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline home"
           /></a>
           <nav id="links" aria-label="Main">
+            <a href="#showcase">Editor</a>
             <a href="#features">Features</a>
-            <a href="#showcase">Showcase</a>
             <a href="#changelog">Changelog</a>
             <a href="#installation">Installation</a>
           </nav>
           <div class="tools">
             <a
               href="https://github.com/2x360/Timeline-releases"
-              class="github icon"
+              class="github"
               aria-label="Timeline on GitHub"
               title="GitHub"
             >
@@ -70,11 +56,8 @@
                 <path
                   d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.11.8-.25.8-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.3-.51-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.78.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16l-.01 3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"
                 />
-              </svg>
+              </svg>GitHub<i data-lucide="arrow-up-right"></i>
             </a>
-            <button class="btn small" data-download>
-              <i data-lucide="download"></i>Download
-            </button>
             <button
               id="menu"
               class="icon"
@@ -86,171 +69,41 @@
             </button>
           </div>
         </header>
-        <div class="stage wrap">
-          <div class="intro">
-            <h1><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline" /></h1>
-            <p class="hero-copy">
-              <span class="clip-line"
-                >Save the last
-                <span class="durations" aria-hidden="true"
-                  ><span>30 seconds</span><span>1 minute</span
-                  ><span>2 minutes</span></span
-                >
-                <span class="duration-list"
-                  >30&nbsp;seconds, 1&nbsp;minute, or 2&nbsp;minutes</span
-                >
-                of Minecraft.</span
-              >
-              Replay from any angle and edit in-game.
-            </p>
-            <div class="actions">
-              <button class="btn primary" data-download>
-                <i data-lucide="download"></i>Download Timeline
-              </button>
-              <a class="btn glass" href="#showcase"
-                ><i data-lucide="gallery-horizontal-end"></i>View showcase</a
-              >
-            </div>
+        <div class="intro wrap">
+          <h1><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline" /></h1>
+          <p class="hero-copy">
+            Save the last
+            <span class="durations" aria-hidden="true"><span>30 seconds</span><span>1 minute</span><span>2 minutes</span></span><span class="duration-list">30 seconds, 1 minute or 2 minutes</span> of Minecraft.<br>
+            Replay from any angle and edit in-game.
+          </p>
+          <div class="actions">
+            <button class="btn primary" data-download><i data-lucide="download"></i>Download Timeline</button>
+            <a class="btn secondary" aria-label="View showcase" href="#showcase"><i data-lucide="gallery-horizontal-end"></i>View showcase</a>
           </div>
+
         </div>
-        <div
-          class="controller wrap"
-          role="group"
-          aria-label="Timeline highlight reel"
-        >
+        <div class="sky-controls wrap" role="group" aria-label="Interactive sky preview">
           <div class="transport">
-            <button
-              class="icon"
-              id="prev"
-              aria-label="Previous scene"
-              title="Previous scene"
-            >
-              <i data-lucide="skip-back"></i>
-            </button>
-            <button
-              class="icon"
-              id="play"
-              aria-label="Play highlights"
-              title="Play highlights"
-            >
-              <i data-lucide="play"></i><i data-lucide="pause"></i>
-            </button>
-            <button
-              class="icon"
-              id="next"
-              aria-label="Next scene"
-              title="Next scene"
-            >
-              <i data-lucide="skip-forward"></i>
-            </button>
+            <button class="icon" id="prev" aria-label="Previous keyframe" title="Previous keyframe"><i data-lucide="skip-back"></i></button>
+            <button class="icon" id="play" aria-label="Play sky animation" title="Play sky animation"><i data-lucide="play"></i><i data-lucide="pause"></i></button>
+            <button class="icon" id="next" aria-label="Next keyframe" title="Next keyframe"><i data-lucide="skip-forward"></i></button>
           </div>
-          <div class="time"><span>00:00</span> / 00:30</div>
           <div class="ruler">
             <div class="ticks"></div>
-            <div class="head"></div>
-            <input
-              type="range"
-              min="0"
-              max="30"
-              step="0.1"
-              value="0"
-              aria-label="Seek through highlights"
-            />
-            <output hidden><i></i><span></span></output>
+            <div class="needle"></div>
+            <input type="range" min="0" max="30" step="0.05" value="16" aria-label="Scrub the sky from day to night">
           </div>
-          <button class="icon" id="sound" aria-label="Unmute" title="Unmute">
-            <i data-lucide="volume-x"></i><i data-lucide="volume-2"></i>
-          </button>
-          <button
-            class="icon"
-            id="expand"
-            title="Full screen"
-            aria-label="Full screen"
-          >
-            <i data-lucide="maximize"></i><i data-lucide="minimize"></i>
-          </button>
-        </div>
-      </section>
-      <section id="features" class="cut-section" aria-labelledby="cut-title">
-        <div class="wrap cut-layout">
-          <div class="cut-text">
-            <h2 id="cut-title">Play now. <br />Render later.</h2>
-            <p>Press <kbd>F9</kbd> to save the action. Timeline records what happened in the game, so you can decide how it looks later.</p>
-          </div>
-          <ul class="advantages">
-            <li>
-              <i data-lucide="gauge"></i>
-              <div><strong>Light on low-end PCs</strong>
-                <p>Keep playing without encoding video in the background.</p>
-              </div>
-            </li>
-            <li>
-              <i data-lucide="monitor"></i>
-              <div><strong>Any FPS, any resolution</strong>
-                <p>Export at 4K and 60 FPS even if you played at 720p and 30 FPS.</p>
-              </div>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
-              </svg>
-              <div><strong>Change settings after recording</strong>
-                <p>Adjust your field of view, hide the HUD or turn on shaders before you export.</p>
-              </div>
-            </li>
-          </ul>
-          <div class="bench">
-            <div class="monitor">
-              <video
-                muted
-                playsinline
-                preload="none"
-                poster="./assets/cut-HdX1lczo.jpg"
-                aria-label="Timeline arena clip preview"
-              ></video>
-            </div>
-            <div class="deck">
-              <div class="deck-controls">
-                <button id="preview-play" class="icon" aria-label="Play clip">
-                  <i data-lucide="play"></i><i data-lucide="pause"></i>
-                </button>
-                <span class="counter"><b>00:02.45</b> / 00:10</span>
-                <span class="cut-hint" aria-live="polite">Drag to scrub</span>
-                <button
-                  class="icon"
-                  id="reset-cut"
-                  aria-label="Reset clip preview"
-                  title="Reset preview"
-                >
-                  <i data-lucide="rotate-ccw"></i>
-                </button>
-              </div>
-              <div class="trim">
-                <div class="clock-marks"></div>
-                <div class="frames"></div>
-                <div class="wave" aria-hidden="true"></div>
-                <div class="needle"></div>
-                <input
-                  type="range"
-                  min="0"
-                  max="9.98"
-                  step=".01"
-                  value="2.45"
-                  aria-label="Scrub the arena clip"
-                />
-              </div>
-            </div>
-          </div>
+          <span class="time"><span>00:16</span> / 00:30</span>
+          <button class="icon" id="expand" title="View sky in full screen" aria-label="View sky in full screen"><i data-lucide="maximize"></i><i data-lucide="minimize"></i></button>
         </div>
       </section>
 
       <section id="showcase" class="tour wrap" aria-labelledby="tour-title">
         <div class="tour-intro">
           <h2 id="tour-title">Inside Timeline</h2>
-          <p class="lede">
-            Timeline records what happens in your world. Fly through a replay,
-            follow another player or plot a camera path in the editor.
-          </p>
+          <p class="lede">Press <kbd>F7</kbd> to open the library. Fly around the scene, follow a player or plan a camera path one keyframe at a time.</p>
+          <div class="tabs" role="group" aria-label="Explore the in-game interface"></div>
+          <p class="mobile-caption" aria-live="polite"></p>
         </div>
         <div class="tour-frame">
           <button class="screen" aria-label="Enlarge screenshot">
@@ -272,18 +125,17 @@
             </button>
           </div>
         </div>
-        <div
-          class="tabs"
-          role="group"
-          aria-label="Explore the in-game interface"
-        ></div>
-        <p class="mobile-caption" aria-live="polite"></p>
+      </section>
+      <section id="features" class="wrap" aria-label="Recording and export features">
+        <article><i data-lucide="gauge"></i><h3>Light on low-end PCs</h3><p>Timeline saves game events as you play. Your PC only has to encode video when you export.</p></article>
+        <article><i data-lucide="video"></i><h3>Change the shot later</h3><p>Hide the HUD, widen your field of view or turn on shaders after the match.</p></article>
+        <article><i data-lucide="monitor"></i><h3>Any FPS, any resolution</h3><p>Play at 720p and 30 FPS, then render the same moment at 4K and 60 FPS.</p></article>
       </section>
 
       <section class="storage" aria-labelledby="size-title">
         <div class="wrap storage-layout">
           <div>
-            <h2 id="size-title">How small is a replay?</h2>
+            <h2 id="size-title">Replay size</h2>
             <p>
               Timeline stores the world updates your game receives. In a simple
               singleplayer world, 13.4 seconds of gameplay took up just 206 KB.
@@ -481,7 +333,7 @@
             ><i data-lucide="arrow-up"></i
           ></a>
         </div>
-        <div class="end-track"><i></i><i></i><i></i></div>
+
       </div>
     </footer>
 

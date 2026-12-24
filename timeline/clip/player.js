@@ -61,7 +61,9 @@ function showUploader() {
     $(key).content = document.title;
 }
 
-if (clip) {
+if (clip?.expires && clip.expires <= Date.now()) {
+  message('This clip has expired', 'Ask the sender to upload the clip again and share a new link.');
+} else if (clip) {
   showUploader();
   $('#message').hidden = true;
   $('#details').hidden = false;
@@ -118,3 +120,5 @@ if (clip) {
 } else if (token) {
   message('Invalid clip link', 'Ask the sender to copy the link again from Timeline.');
 }
+
+import('../assets/landscape.js').then(({createLandscape}) => createLandscape($('.sky')));
