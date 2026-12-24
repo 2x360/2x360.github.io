@@ -6,26 +6,26 @@
     <meta name="theme-color" content="#101010" />
     <meta
       name="description"
-      content="Timeline is a Minecraft replay mod for Fabric. Choose your clip length, change camera angles and edit clips in-game. Download the build for your Minecraft version."
+      content="Timeline is a Fabric mod that lets you clip your last few minutes of Minecraft, move the camera around, and edit everything right inside the game."
     />
-    <title>Timeline — Minecraft Replay &amp; Clip Editor</title>
+    <title>Timeline — Replay &amp; Clip Editor for Minecraft</title>
     <link rel="canonical" href="https://2x360.github.io/timeline/">
     <meta property="og:site_name" content="Timeline">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Timeline — Minecraft Replay &amp; Clip Editor">
-    <meta property="og:description" content="Save your last moments in Minecraft, change camera angles and edit clips in-game. Download Timeline for Fabric.">
+    <meta property="og:title" content="Timeline — Replay &amp; Clip Editor for Minecraft">
+    <meta property="og:description" content="Clip your last moments in Minecraft, fly around the replay, and edit it right in-game. Available for Fabric.">
     <meta property="og:url" content="https://2x360.github.io/timeline/">
     <meta property="og:image" content="https://2x360.github.io/timeline/assets/editor-B3fxRIJv.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1600">
     <meta property="og:image:height" content="900">
-    <meta property="og:image:alt" content="Timeline’s in-game replay editor">
+    <meta property="og:image:alt" content="Screenshot of Timeline’s in-game replay editor">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Timeline — Minecraft Replay &amp; Clip Editor">
-    <meta name="twitter:description" content="Save your last moments in Minecraft, change camera angles and edit clips in-game. Download Timeline for Fabric.">
+    <meta name="twitter:title" content="Timeline — Replay &amp; Clip Editor for Minecraft">
+    <meta name="twitter:description" content="Clip your last moments in Minecraft, fly around the replay, and edit it right in-game. Available for Fabric.">
     <meta name="twitter:image" content="https://2x360.github.io/timeline/assets/editor-B3fxRIJv.png">
-    <meta name="twitter:image:alt" content="Timeline’s in-game replay editor">
+    <meta name="twitter:image:alt" content="Screenshot of Timeline’s in-game replay editor">
     <link rel="icon" href="./assets/icon-4Y_C9dch.png" />
     <script type="module" crossorigin src="./assets/site.js?v=2"></script>
     <link rel="stylesheet" crossorigin href="./assets/site.css?v=2">
@@ -43,7 +43,7 @@
             <a href="#showcase">Editor</a>
             <a href="#features">Features</a>
             <a href="#changelog">Changelog</a>
-            <a href="#installation">Installation</a>
+            <a href="#installation">Install</a>
           </nav>
           <div class="tools">
             <a
@@ -72,13 +72,13 @@
         <div class="intro wrap">
           <h1><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline" /></h1>
           <p class="hero-copy">
-            Save the last
-            <span class="durations" aria-hidden="true"><span>30 seconds</span><span>1 minute</span><span>2 minutes</span></span><span class="duration-list">30 seconds, 1 minute or 2 minutes</span> of Minecraft.<br>
-            Replay from any angle and edit in-game.
+            Clip the last
+            <span class="durations" aria-hidden="true"><span>30 seconds</span><span>1 minute</span><span>2 minutes</span></span><span class="duration-list">30 seconds, 1 minute, or 2 minutes</span> of gameplay.<br>
+            Move the camera anywhere and edit right inside Minecraft.
           </p>
           <div class="actions">
             <button class="btn primary" data-download><i data-lucide="download"></i>Download Timeline</button>
-            <a class="btn secondary" aria-label="View showcase" href="#showcase"><i data-lucide="gallery-horizontal-end"></i>View showcase</a>
+            <a class="btn secondary" aria-label="See how it looks" href="#showcase"><i data-lucide="gallery-horizontal-end"></i>See how it looks</a>
           </div>
 
         </div>
@@ -86,8 +86,8 @@
 
       <section id="showcase" class="tour wrap" aria-labelledby="tour-title">
         <div class="tour-intro">
-          <h2 id="tour-title">Inside Timeline</h2>
-          <p class="lede">Press <kbd>F7</kbd> to open the library. Fly around the scene, follow a player or plan a camera path one keyframe at a time.</p>
+          <h2 id="tour-title">Take a look inside</h2>
+          <p class="lede">Hit <kbd>F7</kbd> to pull up your clips. Fly around freely, lock onto another player, or build out a smooth camera path with keyframes.</p>
           <div class="tabs" role="group" aria-label="Explore the in-game interface"></div>
           <p class="mobile-caption" aria-live="polite"></p>
         </div>
@@ -113,18 +113,19 @@
         </div>
       </section>
       <section id="features" class="wrap" aria-label="Recording and export features">
-        <article><i data-lucide="gauge"></i><h3>Light on low-end PCs</h3><p>Timeline saves game events as you play. Your PC only has to encode video when you export.</p></article>
-        <article><i data-lucide="video"></i><h3>Change the shot later</h3><p>Hide the HUD, widen your field of view or turn on shaders after the match.</p></article>
-        <article><i data-lucide="monitor"></i><h3>Any FPS, any resolution</h3><p>Play at 720p and 30 FPS, then render the same moment at 4K and 60 FPS.</p></article>
+        <article><i data-lucide="gauge"></i><h3>Won’t tank your FPS</h3><p>Instead of recording video in the background, Timeline just logs what happens in your world. Your PC only does the heavy lifting when you actually export.</p></article>
+        <article><i data-lucide="video"></i><h3>Fix the shot afterward</h3><p>Forgot to hide your HUD? Want a wider FOV or shaders for the montage? You can tweak all of that after the game is over.</p></article>
+        <article><i data-lucide="monitor"></i><h3>Play low, render high</h3><p>Play at 720p and 30 FPS to keep things smooth, then render that exact same clip out at 4K and 60 FPS later.</p></article>
       </section>
 
       <section class="storage" aria-labelledby="size-title">
         <div class="wrap storage-layout">
           <div>
-            <h2 id="size-title">Replay size</h2>
+            <h2 id="size-title">Tiny file sizes</h2>
             <p>
-              Timeline stores the world updates your game receives. In a simple
-              singleplayer world, 13.4 seconds of gameplay took up just 206 KB.
+              Because Timeline only saves the world packets coming into your
+              client, clips barely take up any space. In a quick singleplayer
+              test, 13.4 seconds of gameplay came out to just 206 KB.
             </p>
           </div>
           <div class="measure">
@@ -133,10 +134,10 @@
             </div>
             <div class="size-track"><span class="tiny"></span></div>
             <div class="bar-title">
-              <span>Video estimate*</span><b>67 MB</b>
+              <span>Raw video (est.)*</span><b>67 MB</b>
             </div>
             <div class="size-track"><span class="large"></span></div>
-            <small>*1080p 40mbps</small>
+            <small>*1080p at 40 Mbps</small>
           </div>
         </div>
       </section>
@@ -147,7 +148,7 @@
           <a
             class="quiet-link"
             href="https://github.com/2x360/Timeline-releases/releases"
-            >GitHub Releases <i data-lucide="arrow-up-right"></i
+            >All releases on GitHub <i data-lucide="arrow-up-right"></i
           ></a>
         </div>
         <p class="log-status" role="status" hidden></p>
@@ -158,7 +159,7 @@
             </div>
             <h3 id="log-tag" aria-live="polite"></h3>
             <label class="jump-label"
-              >Browse releases<select
+              >Older versions<select
                 id="versions"
                 aria-label="Choose release notes"
               ></select
@@ -170,7 +171,7 @@
           <div class="release-body">
             <div class="notes"></div>
             <a class="quiet-link release-source"
-              >Full release on GitHub <i data-lucide="arrow-up-right"></i
+              >See full notes on GitHub <i data-lucide="arrow-up-right"></i
             ></a>
           </div>
         </article>
@@ -178,10 +179,10 @@
       <section id="installation" class="start" aria-labelledby="start-title">
         <div class="wrap getting-started">
           <div class="start-copy">
-            <h2 id="start-title">Get Timeline</h2>
+            <h2 id="start-title">Get started</h2>
             <p>
-              For Minecraft Java Edition on Fabric.<br />Works in singleplayer
-              and multiplayer.
+              Built for Minecraft Java Edition on Fabric.<br />Works in both
+              singleplayer and multiplayer.
             </p>
             <button class="btn primary" data-download>
               <i data-lucide="download"></i>Download Timeline
@@ -189,103 +190,109 @@
           </div>
           <div class="guide">
             <details open name="how">
-              <summary>Installation<i data-lucide="plus"></i></summary>
+              <summary>How to install<i data-lucide="plus"></i></summary>
               <ol>
                 <li>
-                  Install
+                  Grab
                   <a href="https://fabricmc.net/use/installer/"
                     >Fabric Loader</a
                   >
-                  for your Minecraft version.
+                  for whichever Minecraft version you’re playing.
                 </li>
                 <li>
-                  Close Minecraft. Put
+                  Close the game, then drop
                   <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>
-                  and the matching Timeline JAR in your
-                  <code>mods</code> folder. Remove older Timeline JARs first.
+                  and the matching Timeline JAR into your
+                  <code>mods</code> folder. Make sure to delete any older
+                  Timeline JARs first.
                 </li>
                 <li>
-                  Launch the Fabric profile and press <kbd>F7</kbd> to set up
-                  recording and audio.
+                  Boot up your Fabric profile and press <kbd>F7</kbd> to set up
+                  your recording and audio preferences.
                 </li>
               </ol>
               <p>
-                For video export, install
-                <a href="https://ffmpeg.org/download.html">FFmpeg</a> and select
-                it in Settings. On Windows, Timeline can download it for you.
+                To export actual videos, you’ll need
+                <a href="https://ffmpeg.org/download.html">FFmpeg</a> set up in
+                Settings. If you’re on Windows, Timeline can download it for you
+                automatically.
               </p>
             </details>
             <details name="how">
-              <summary>Your first clip<i data-lucide="plus"></i></summary>
+              <summary>Making your first clip<i data-lucide="plus"></i></summary>
               <ol>
                 <li>
-                  Press <kbd>F9</kbd> after the action. By default the buffer
-                  keeps the last minute. Use <kbd>F10</kbd> to record a full
-                  match.
+                  Hit <kbd>F9</kbd> right after something cool happens—by
+                  default it saves the last minute. If you’d rather record a
+                  whole match, press <kbd>F10</kbd>.
                 </li>
                 <li>
-                  Open <kbd>F7</kbd> → Library and double-click the clip. Press
-                  <kbd>2</kbd> for free cam or <kbd>3</kbd> to spectate a
-                  player.
+                  Open your library with <kbd>F7</kbd> and double-click the
+                  clip. Tap <kbd>2</kbd> to fly around in free cam, or
+                  <kbd>3</kbd> to spectate a player.
                 </li>
                 <li>
-                  Set the start with <kbd>I</kbd> and end with <kbd>O</kbd>.
-                  Press <kbd>L</kbd> to loop the range, then <kbd>X</kbd> to
-                  export. For cuts, text or music, open the editor with
-                  <kbd>Ctrl</kbd> + <kbd>E</kbd>.
+                  Mark where you want the clip to start with <kbd>I</kbd> and
+                  end with <kbd>O</kbd>. Hit <kbd>L</kbd> to loop that section,
+                  and <kbd>X</kbd> when you’re ready to export. Need cuts, text,
+                  or music? Open the editor with <kbd>Ctrl</kbd> + <kbd>E</kbd>.
                 </li>
               </ol>
             </details>
             <details name="how">
-              <summary>Audio and voice chat<i data-lucide="plus"></i></summary>
+              <summary>Audio &amp; voice chat<i data-lucide="plus"></i></summary>
               <p>
-                Choose inputs in Settings → Voice &amp; audio before a match.
-                Mix Minecraft, desktop, microphone and
+                Pick your audio sources under Settings → Voice &amp; audio
+                before you hop into a game. Once you’re in a replay, you can mix
+                Minecraft, desktop audio, your mic, and
                 <a href="https://modrinth.com/plugin/simple-voice-chat"
                   >Simple Voice Chat</a
                 >
-                separately during replay. If you hear the game twice, lower
-                desktop audio.
+                independently. Hearing double game sound? Just turn down the
+                desktop audio track.
               </p>
               <p>
-                Enable Voice clipping to say “Timeline clip that” instead of
-                pressing <kbd>F9</kbd>. Recognition runs locally after the first
-                download.
+                You can also turn on Voice clipping and just say “Timeline clip
+                that” instead of reaching for <kbd>F9</kbd>. After a quick
+                one-time download, it runs completely offline on your PC.
               </p>
             </details>
             <details name="how">
               <summary>
-                Export quality and sharing<i data-lucide="plus"></i>
+                Exporting &amp; sharing<i data-lucide="plus"></i>
               </summary>
               <p>
-                Play with lighter graphics and switch on shaders for export.
-                Choose H.264 for sharing, or queue multiple views with
-                <kbd>Q</kbd>. Try 360 FPS blended down to 60 FPS for smoother
-                turns.
+                Keep your graphics turned down while you actually play, then
+                flip on shaders right before exporting. H.264 is your best bet
+                for sharing online, and you can press <kbd>Q</kbd> to queue up a
+                few different camera angles at once. Want super smooth motion?
+                Try rendering at 360 FPS blended down to 60 FPS.
               </p>
               <p>
-                Share the rendered video. A <code>.timeline</code> file needs
-                the mod, the original Minecraft version and may include player
-                identities.
+                Always share the exported video rather than the raw
+                <code>.timeline</code> file—opening a <code>.timeline</code>
+                requires the mod and the exact same Minecraft version, and it
+                can contain player info from the server.
               </p>
             </details>
             <details name="how">
-              <summary>Files and updates<i data-lucide="plus"></i></summary>
+              <summary>Where files go &amp; updating<i data-lucide="plus"></i></summary>
               <p>
-                Look in <code>Videos/Timeline/</code> for your recordings,
-                projects and exports. Keep the original clips with any saved
-                edits.
+                Everything—raw clips, edit projects, and finished videos—lives
+                in <code>Videos/Timeline/</code>. Just don’t delete the original
+                clips if you want your saved edits to keep working.
               </p>
               <p>
-                For a standalone installation, open <kbd>F7</kbd> and choose
-                Install on exit. Check the loaded version in Settings → About.
-                Follow your launcher’s instructions for managed packs.
+                If you installed Timeline manually, open <kbd>F7</kbd> and pick
+                Install on exit whenever an update pops up, or check which
+                version you’re running in Settings → About. Using a modpack
+                launcher? Just update through your launcher like usual.
               </p>
             </details>
             <a
               href="https://github.com/2x360/Timeline-releases#readme"
               class="quiet-link"
-              >Read the full guide <i data-lucide="arrow-up-right"></i
+              >Read the full README <i data-lucide="arrow-up-right"></i
             ></a>
           </div>
         </div>
@@ -316,15 +323,15 @@
       </button>
       <h2 id="dl-title">Download Timeline</h2>
       <label class="release-picker"
-        >Timeline version
+        >Pick a version
         <select id="release-choice"></select>
       </label>
       <p class="version" aria-live="polite"></p>
       <div class="builds"></div>
       <p class="notice" role="status" hidden></p>
-      <p>Requires Fabric Loader and Fabric API.</p>
+      <p>Needs Fabric Loader and Fabric API to run.</p>
       <div class="more">
-        <a href="#installation">Installation guide</a>
+        <a href="#installation">How to install</a>
         <a href="#changelog">Changelog <i data-lucide="history"></i></a>
       </div>
     </dialog>
