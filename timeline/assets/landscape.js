@@ -349,19 +349,38 @@ export function createLandscape(canvas) {
       ctx.fillRect(Math.floor(sx), Math.floor(sy), s, s);
     }
     ctx.globalAlpha = 1;
-    function orb(cx, cy, light, base, opacity) {
+    function moon(cx, cy, light, base, opacity) {
       const s = Math.round(Math.min(w * 0.054, h * 0.049));
       ctx.globalAlpha = opacity;
       halo(cx, cy, s * 3.4, light + "83", light + "00");
       halo(cx, cy, s * 1.6, light + "be", light + "00");
       ctx.fillStyle = base;
-      ctx.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), s, s);
+      ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
       ctx.globalAlpha = 1;
     }
-    if (elevation < 0.4)
-      orb(x, y, "#ffbd45", "#fffacaaf", clamp(1 - elevation * 2.5));
+    if (elevation < 0.4) {
+      // The solar limb sits a quarter of the way into the gradient.
+      // Keep its center fractional so slow movement never snaps to a pixel.
+      const radius = Math.min(w * 0.03, h * 0.028);
+      const reach = radius * 4;
+      const sun = ctx.createRadialGradient(x, y, 0, x, y, reach);
+      sun.addColorStop(0, "#fffff9");
+      sun.addColorStop(0.17, "#fffef1");
+      sun.addColorStop(0.22, "#fffbdc");
+      sun.addColorStop(0.242, "#fff3baf5");
+      sun.addColorStop(0.26, "#ffe693b0");
+      sun.addColorStop(0.295, "#ffdb7670");
+      sun.addColorStop(0.43, "#ffc14b36");
+      sun.addColorStop(0.68, "#ffa63c10");
+      sun.addColorStop(1, "#ff983600");
+      ctx.globalAlpha = clamp(1 - elevation * 2.5);
+      halo(x, y, radius * 8, "#ffb93872", "#ff942000");
+      ctx.fillStyle = sun;
+      ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
+      ctx.globalAlpha = 1;
+    }
     if (night > 0)
-      orb(
+      moon(
         w * (0.205 + 0.064 * Math.cos(angle)),
         h * mix(0.62 - 0.4 * elevation, 0.24 - 0.05 * elevation, narrow),
         "#91afe2",

@@ -1,26 +1,27 @@
-import { createLandscape } from "./landscape.js?v=2";
+import { createLandscape } from "./landscape.js?v=3";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const sky = document.querySelector(".sky");
 const paint = createLandscape(sky);
 let elapsed = 0,
   last,
-  timer,
+  frame,
   visible = false;
-function tick() {
-  const now = performance.now();
-  elapsed += now - last;
+const cycle = 120000;
+function tick(now) {
+  // Avoid jumping ahead after a slow frame or a resize.
+  elapsed = (elapsed + Math.min(40, now - (last ?? now))) % cycle;
   last = now;
-  paint((elapsed % 120000) / 120000);
-  timer = setTimeout(tick, 1000 / 15);
+  paint(elapsed / cycle);
+  frame = requestAnimationFrame(tick);
 }
 function sync() {
-  clearTimeout(timer);
+  cancelAnimationFrame(frame);
   if (motion.matches) return paint(0);
   if (!visible || document.hidden || document.querySelector("dialog[open]"))
     return;
-  last = performance.now();
-  tick();
+  last = undefined;
+  frame = requestAnimationFrame(tick);
 }
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
