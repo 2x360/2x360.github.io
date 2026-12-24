@@ -196,3 +196,13 @@ body {
 .nav-github { display: none }
 @media (max-width: 520px) { .nav-github { display: block } }
 @media (min-width: 761px) and (max-width: 900px) { header .github { display: flex } }
+
+#uploader { display: flex; align-items: center; gap: 12px; margin-bottom: 8px }
+#uploader img {
+  border-radius: 8px;
+  image-rendering: pixelated;
+  background: #ffffff0d;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+#uploader span { display: block; font-size: 13px; color: var(--text) }
+#uploader h2 { font-size: 22px; line-height: 1.15; letter-spacing: -.03em; overflow-wrap: anywhere }

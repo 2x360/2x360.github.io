@@ -4,7 +4,8 @@ import { controls } from './controls.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const video = $('video');
-const token = location.hash.slice(1);
+// Keep the host token separate from optional, unverified player attribution.
+const [token, attribution] = location.hash.slice(1).split('?', 2);
 const clip = parseClip(token);
 window.addEventListener('hashchange', () => location.reload());
 
@@ -26,7 +27,29 @@ function expiry() {
   $('#expiry').textContent = minutes > 0 ? 'Litterbox · Expires in ' + time : 'Litterbox · May have expired';
 }
 
+function showUploader() {
+  const params = new URLSearchParams(attribution);
+  const name = params.get('by');
+  const uuid = params.get('uuid');
+  if (!name || !/^[A-Za-z0-9_]{1,16}$/.test(name) ||
+      !uuid || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(uuid)) return;
+
+  $('#generic-title').hidden = true;
+  $('#uploader h2').textContent = name;
+  $('#uploader').hidden = false;
+  const avatar = $('#uploader img');
+  avatar.onerror = () => {
+    avatar.onerror = null;
+    avatar.src = '../assets/icon-4Y_C9dch.png';
+  };
+  avatar.src = 'https://crafatar.com/avatars/' + uuid + '?size=84&overlay';
+  document.title = name + '’s Minecraft clip · Timeline';
+  for (const key of ['[property="og:title"]', '[name="twitter:title"]'])
+    $(key).content = document.title;
+}
+
 if (clip) {
+  showUploader();
   $('#message').hidden = true;
   $('#details').hidden = false;
   $('#original').href = clip.url;

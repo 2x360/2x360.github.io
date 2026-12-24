@@ -6,12 +6,30 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0c0e10">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https://files.catbox.moe https://litter.catbox.moe; connect-src 'self' https://files.catbox.moe https://litter.catbox.moe; object-src 'none'; base-uri 'none'">
-  <title>Shared clip · Timeline</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://crafatar.com; media-src https://files.catbox.moe https://litter.catbox.moe; connect-src 'self' https://files.catbox.moe https://litter.catbox.moe; object-src 'none'; base-uri 'none'">
+  <title>Watch a Minecraft clip · Timeline</title>
+  <link rel="canonical" href="https://2x360.github.io/timeline/clip/">
+  <meta name="description" content="Watch, share or download a Minecraft clip captured with Timeline.">
+  <meta property="og:site_name" content="Timeline">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Watch a Minecraft clip · Timeline">
+  <meta property="og:description" content="Watch, share or download a Minecraft clip captured with Timeline.">
+  <meta property="og:url" content="https://2x360.github.io/timeline/clip/">
+  <meta property="og:image" content="https://2x360.github.io/timeline/assets/finish-DnHuJaQe.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1472">
+  <meta property="og:image:height" content="828">
+  <meta property="og:image:alt" content="Minecraft gameplay captured with Timeline">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Watch a Minecraft clip · Timeline">
+  <meta name="twitter:description" content="Watch, share or download a Minecraft clip captured with Timeline.">
+  <meta name="twitter:image" content="https://2x360.github.io/timeline/assets/finish-DnHuJaQe.jpg">
+  <meta name="twitter:image:alt" content="Minecraft gameplay captured with Timeline">
   <link rel="icon" href="../assets/icon-4Y_C9dch.png">
   <link rel="stylesheet" href="../assets/index-CJfsAuuj.css">
-  <link rel="stylesheet" href="player.css?v=2">
-  <script type="module" src="player.js?v=2"></script>
+  <link rel="stylesheet" href="player.css?v=3">
+  <script type="module" src="player.js?v=3"></script>
 </head>
 <body>
 <header class="wrap">
@@ -87,7 +105,11 @@
   </div>
   <div id="details" hidden>
     <div class="clip-heading">
-      <h2>Minecraft clip</h2>
+      <div id="uploader" hidden>
+        <img width="42" height="42" alt="" referrerpolicy="no-referrer">
+        <div><span>Uploaded by</span><h2></h2></div>
+      </div>
+      <h2 id="generic-title">Minecraft clip</h2>
       <div class="clip-meta"><span id="format"></span><span id="expiry"></span></div>
     </div>
     <div class="clip-actions">
