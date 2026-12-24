@@ -1,4 +1,4 @@
-import { drawClouds, onCloudsReady } from "./clouds.js";
+import { drawClouds, onCloudsReady } from "./clouds.js?v=2";
 // Paint a fixed lunar surface once. Coordinates are in lunar radii.
 function lunarSurface() {
   const disc = document.createElement("canvas");
@@ -34,6 +34,7 @@ function lunarSurface() {
     g.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
 
+  g.globalAlpha = 0.36;
   // Recessed craters have a shaded upper wall and a sunlit lower rim.
   for (const [x, y, r] of [
     [-0.48, -0.28, 0.19],
@@ -86,6 +87,7 @@ export function createLandscape(canvas) {
   let w, h, stars, hills, compact;
   let time = 0;
   const moon = lunarSurface();
+  const sun = { x: 0, y: 0, radius: 0, rays: new Float32Array(16) };
   // One feathered shaft, shared by all the moving rays.
   const beam = document.createElement("canvas");
   beam.width = 128;
@@ -112,6 +114,10 @@ export function createLandscape(canvas) {
     ctx.translate(x, y);
     ctx.globalCompositeOperation = "screen";
     const drift = 0.085 * Math.sin(6 * angle);
+    const rays = sun.rays;
+    const visibility = rays.reduce((a, b) => a + b, 0) / rays.length;
+    // Forward scattering brightens the gaps as a cloud edge crosses the sun.
+    const edge = 1 + 1.65 * (1 - visibility);
     for (let i = 0; i < 16; i++) {
       const phase = i * 2.39996;
       const sway = Math.sin((7 + (i % 4)) * angle + phase);
@@ -121,7 +127,11 @@ export function createLandscape(canvas) {
       const length = h * (0.52 + 0.1 * Math.sin(phase) + 0.05 * sway);
       ctx.save();
       ctx.rotate(-0.57 + i * 0.103 + drift + 0.045 * sway);
-      ctx.globalAlpha = strength * (0.04 + 0.225 * pulse * pulse);
+      const direct =
+        (rays[Math.max(i - 1, 0)] + rays[i] * 2 + rays[Math.min(15, i + 1)]) *
+        0.25;
+      ctx.globalAlpha =
+        strength * (0.05 + 0.24 * pulse * pulse) * direct ** 2.2 * edge;
       ctx.drawImage(beam, -width / 2, 0, width, length);
       ctx.restore();
     }
@@ -134,6 +144,7 @@ export function createLandscape(canvas) {
     compact = clamp((960 - box.width) / 210);
     const scale = Math.min(
       devicePixelRatio,
+      box.width < 800 ? 1.5 : 2,
       2048 / box.width,
       1200 / box.height,
     );
@@ -493,6 +504,36 @@ export function createLandscape(canvas) {
       ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
       ctx.globalAlpha = 1;
     }
+    if (night > 0.75) {
+      // Two brief streaks during the darkest part of each loop.
+      for (const [start, origin] of [
+        [0.194, 0.69],
+        [0.309, 0.41],
+      ]) {
+        const t = (time - start) / 0.012;
+        if (t <= 0 || t >= 1) continue;
+        const x = w * (origin - 0.17 * t),
+          y = h * (0.085 + 0.157 * t);
+        const tail = ctx.createLinearGradient(
+          x,
+          y,
+          x + w * 0.09,
+          y - h * 0.084,
+        );
+        tail.addColorStop(0, "#fffbe9");
+        tail.addColorStop(1, "#a9dfff00");
+        ctx.save();
+        ctx.globalAlpha = 0.78 * Math.sin(Math.PI * t) ** 2;
+        ctx.strokeStyle = tail;
+        ctx.lineWidth = Math.max(1, h / 640);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w * 0.09, y - h * 0.084);
+        ctx.stroke();
+        halo(x, y, h * 0.011, "#dfedffab", "#a2c1ff00");
+        ctx.restore();
+      }
+    }
     if (night > 0) {
       const mx =
         w * (0.205 + 0.064 * Math.cos(angle) - compact * (1 - narrow) * 0.056);
@@ -506,7 +547,11 @@ export function createLandscape(canvas) {
       ctx.drawImage(moon, mx - radius, my - radius, 2 * radius, 2 * radius);
       ctx.restore();
     }
-    drawClouds(ctx, w, h, angle, day, night);
+    sun.x = x;
+    sun.y = y;
+    sun.radius = Math.min(w * 0.045, h * 0.042);
+    sun.rays.fill(1);
+    drawClouds(ctx, w, h, angle, day, night, false, dusk > 0 ? sun : null);
     ctx.drawImage(hills[0], 0, 0);
     const cool = night + day * 0.86;
     if (cool > 0) {

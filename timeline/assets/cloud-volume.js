@@ -35,7 +35,7 @@ function noiseField(random) {
   };
 }
 
-export function bakeCloud(seed, direction) {
+export function bakeCloud(seed, direction, phase = 0) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const noise = noiseField(random);
   const density = new Float32Array(slice * depth);
@@ -67,7 +67,9 @@ export function bakeCloud(seed, direction) {
   for (let i = 0; i < 24; i++) {
     const x = 27 + 10 * i;
     const mass = Math.exp(-(((x - peak) / 70) ** 2));
-    const size = 4 + mass * (8 + random() * 35) + random() * 8;
+    const size =
+      (4 + mass * (8 + random() * 35) + random() * 8) *
+      (1 + 0.16 * (Math.sin(phase + i * 0.6) - Math.sin(i * 0.6)));
     lobe(
       x,
       69 - size * 0.48 + random() * 9,
@@ -88,14 +90,20 @@ export function bakeCloud(seed, direction) {
       3 + random() * 5,
     );
   }
+  // Vary shear with altitude. Fine turbulent detail travels through
+  // the formation while its larger billows rise and settle independently.
+  const shift = 9 * Math.sin(phase),
+    rise = 6 * (Math.cos(phase) - 1);
   for (let j = 0; j < depth; j++)
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const p = j * slice + y * width + x;
         if (!density[p]) continue;
+        const windX = x + shift * (86 - y) * 0.021;
+        const windY = y + rise * 0.55;
         let v = 0;
         for (let f = 0.035, amp = 1.22; f < 0.82; f *= 2.13, amp *= 0.61)
-          v += amp * noise(x * f, y * f, j * 2.4 * f);
+          v += amp * noise(windX * f, windY * f, (j * 2.4 + rise) * f);
         const envelope = density[p];
         density[p] =
           clamp((envelope + v - 0.72) * 3.1) *

@@ -1,4 +1,4 @@
-import { createLandscape } from "./landscape.js?v=7";
+import { createLandscape } from "./landscape.js?v=8";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const sky = document.querySelector(".sky");
@@ -8,11 +8,16 @@ let elapsed = 0,
   frame,
   visible = false;
 const cycle = 120000;
+const phone = matchMedia("(max-width:800px)");
+let painted = -Infinity;
 function tick(now) {
   // Avoid jumping ahead after a slow frame or a resize.
   elapsed = (elapsed + Math.min(40, now - (last ?? now))) % cycle;
   last = now;
-  paint(elapsed / cycle);
+  if (!phone.matches || now - painted >= 1000 / 30 - 1) {
+    paint(elapsed / cycle);
+    painted = now;
+  }
   frame = requestAnimationFrame(tick);
 }
 function sync() {

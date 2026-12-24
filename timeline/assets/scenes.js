@@ -1,4 +1,4 @@
-import { drawClouds, onCloudsReady } from "./clouds.js";
+import { drawClouds, onCloudsReady } from "./clouds.js?v=2";
 // Fixed seeds keep the scenery stable through resizes and tab changes.
 function random(seed) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -162,8 +162,9 @@ export function illustrate(canvas, index) {
 }
 
 // Long, translucent bands of light behind the editor.
-export function aurora(canvas) {
-  const { ctx, box, glow } = tools(canvas);
+function aurora(canvas, stars) {
+  const { ctx, box } = tools(canvas);
+  const sky = tools(stars);
   const w = canvas.width,
     h = canvas.height;
   const rand = random(1912);
@@ -171,8 +172,8 @@ export function aurora(canvas) {
     const u = i / w;
     const y =
       h *
-      (0.55 +
-        0.19 * Math.sin(5.7 * u - 1) +
+      (0.48 +
+        0.17 * Math.sin(5.7 * u - 1) +
         0.035 * Math.sin(24 * u) +
         0.04 * Math.cos(14 * u));
     const height = h * (0.25 + 0.09 * Math.sin(11 * u) + rand() * 0.054);
@@ -183,22 +184,35 @@ export function aurora(canvas) {
       .join(",");
     for (const [p, a] of [
       [0, 0],
-      [0.56, 0.105],
-      [0.71, 0.27],
-      [0.8, 0.095],
+      [0.56, 0.18],
+      [0.71, 0.52],
+      [0.8, 0.17],
       [1, 0],
     ])
       ridge.addColorStop(p, "rgba(" + color + "," + a + ")");
     ctx.globalAlpha = 0.7 + rand() * 0.3;
     box(i, y - height, 2, height + 0.16 * h, ridge);
+    // A thinner fold catches the light above the main curtain.
+    const crest = y - h * (0.092 + 0.074 * Math.sin(u * 12 + 1.2));
+    const veil = ctx.createLinearGradient(
+      0,
+      crest - height * 0.55,
+      0,
+      crest + h * 0.052,
+    );
+    veil.addColorStop(0, "rgba(" + color + ",0)");
+    veil.addColorStop(0.68, "rgba(" + color + ",0.11)");
+    veil.addColorStop(0.8, "rgba(" + color + ",0.28)");
+    veil.addColorStop(1, "rgba(" + color + ",0)");
+    box(i, crest - height * 0.55, 2, height * 0.55 + h * 0.052, veil);
   }
   ctx.globalAlpha = 1;
   for (let i = 0; i < (w * h) / 4600; i++) {
     const x = rand() * w,
       y = rand() * h;
-    ctx.globalAlpha = rand() * 0.65;
-    if (i % 19 === 0) glow(x, y, 6, "#afdbffad");
-    box(x, y, rand() > 0.9 ? 2 : 1, 1, "#eaeaff");
+    sky.ctx.globalAlpha = rand() * 0.75;
+    if (i % 19 === 0) sky.glow(x, y, 6, "#afdbffad");
+    sky.box(x, y, rand() > 0.9 ? 2 : 1, 1, "#eaeaff");
   }
   ctx.globalAlpha = 1;
 }
@@ -350,7 +364,112 @@ function sizeScene(canvas, render, density) {
   observer.observe(canvas);
 }
 document.querySelectorAll(".illustration").forEach(illustrate);
-sizeScene(document.querySelector("#curtain"), aurora, 1);
+// Cache the light filaments once. Shifting narrow strips lets the folds
+// travel independently while the background stars stay fixed.
+function movingLights(canvas) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const ribbons = document.createElement("canvas");
+  const stars = document.createElement("canvas");
+  let visible = false,
+    clock = 0,
+    last,
+    request;
+  const ctx = canvas.getContext("2d");
+
+  function draw() {
+    const w = canvas.width,
+      h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(stars, 0, 0);
+    const strip = Math.ceil(w / 240);
+    const t = clock / 1000;
+    for (let i = 0; i < w; i += strip) {
+      const u = i / w;
+      const swell = Math.sin(8 * u + t * 0.32);
+      const fold = Math.sin(20 * u - t * 0.43 + 0.82 * swell);
+      const offset =
+        h *
+        (0.085 * swell + 0.029 * fold + 0.012 * Math.sin(41 * u + t * 0.68));
+      const span = 1 + 0.075 * Math.sin(13 * u + t * 0.36);
+      ctx.globalAlpha = 0.78 + 0.21 * Math.cos(u * 13 + t * 0.57);
+      ctx.drawImage(
+        ribbons,
+        i,
+        0,
+        strip,
+        h,
+        i,
+        offset + (1 - span) * h * 0.48,
+        strip,
+        h * span,
+      );
+    }
+    ctx.globalAlpha = 1;
+  }
+  function tick(now) {
+    if (now - last >= 1000 / 24 - 1) {
+      clock += Math.min(now - last, 100);
+      last = now;
+      draw();
+    }
+    request = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(request);
+    if (
+      !visible ||
+      still.matches ||
+      document.hidden ||
+      document.querySelector("dialog[open]")
+    )
+      return;
+    last = performance.now();
+    request = requestAnimationFrame(tick);
+  }
+  sizeScene(
+    canvas,
+    () => {
+      const w = canvas.width,
+        h = canvas.height;
+      ribbons.width = stars.width = w;
+      ribbons.height = stars.height = h;
+      aurora(ribbons, stars);
+      draw();
+    },
+    0.72,
+  );
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(canvas);
+  still.addEventListener("change", sync);
+  document.addEventListener("visibilitychange", sync);
+  for (const dialog of document.querySelectorAll("dialog"))
+    new MutationObserver(sync).observe(dialog, {
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+}
+movingLights(document.querySelector("#curtain"));
 const shore = document.querySelector("#shore");
 sizeScene(shore, lake, 0.5);
 onCloudsReady(() => lake(shore));
+
+// Mirror the lake at the top of the download panel. Only draw while the dialog is open.
+const downloads = document.querySelector("#download");
+const banner = downloads.querySelector("canvas");
+function drawBanner() {
+  if (!downloads.open) return;
+  const ctx = banner.getContext("2d");
+  ctx.save();
+  ctx.translate(banner.width, 0);
+  ctx.scale(-1, 1);
+  lake(banner);
+  ctx.restore();
+}
+new MutationObserver(drawBanner).observe(downloads, {
+  attributes: true,
+  attributeFilter: ["open"],
+});
+drawBanner();
+onCloudsReady(drawBanner);
