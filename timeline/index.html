@@ -27,9 +27,9 @@
     <meta name="twitter:image" content="https://2x360.github.io/timeline/assets/editor-B3fxRIJv.png">
     <meta name="twitter:image:alt" content="Timeline’s in-game replay editor">
     <link rel="icon" href="./assets/icon-4Y_C9dch.png" />
-    <script type="module" crossorigin src="./assets/site.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/site.css">
-    <script type="module" src="./assets/sky.js"></script>
+    <script type="module" crossorigin src="./assets/site.js?v=2"></script>
+    <link rel="stylesheet" crossorigin href="./assets/site.css?v=2">
+    <script type="module" src="./assets/sky.js?v=2"></script>
   </head>
   <body>
     <main>
@@ -47,16 +47,16 @@
           </nav>
           <div class="tools">
             <a
-              href="https://github.com/2x360/Timeline-releases"
+              href="https://github.com/2x360/Timeline-releases/releases"
               class="github"
-              aria-label="Timeline on GitHub"
-              title="GitHub"
+              aria-label="GitHub Releases"
+              title="GitHub Releases"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path
                   d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.11.8-.25.8-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.3-.51-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.78.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16l-.01 3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"
                 />
-              </svg>GitHub<i data-lucide="arrow-up-right"></i>
+              </svg>GitHub Releases<i data-lucide="arrow-up-right"></i>
             </a>
             <button
               id="menu"
@@ -81,20 +81,6 @@
             <a class="btn secondary" aria-label="View showcase" href="#showcase"><i data-lucide="gallery-horizontal-end"></i>View showcase</a>
           </div>
 
-        </div>
-        <div class="sky-controls wrap" role="group" aria-label="Interactive sky preview">
-          <div class="transport">
-            <button class="icon" id="prev" aria-label="Previous keyframe" title="Previous keyframe"><i data-lucide="skip-back"></i></button>
-            <button class="icon" id="play" aria-label="Play sky animation" title="Play sky animation"><i data-lucide="play"></i><i data-lucide="pause"></i></button>
-            <button class="icon" id="next" aria-label="Next keyframe" title="Next keyframe"><i data-lucide="skip-forward"></i></button>
-          </div>
-          <div class="ruler">
-            <div class="ticks"></div>
-            <div class="needle"></div>
-            <input type="range" min="0" max="30" step="0.05" value="16" aria-label="Scrub the sky from day to night">
-          </div>
-          <span class="time"><span>00:16</span> / 00:30</span>
-          <button class="icon" id="expand" title="View sky in full screen" aria-label="View sky in full screen"><i data-lucide="maximize"></i><i data-lucide="minimize"></i></button>
         </div>
       </section>
 
@@ -147,23 +133,10 @@
             </div>
             <div class="size-track"><span class="tiny"></span></div>
             <div class="bar-title">
-              <span>Video estimate</span><b id="video-size">16.8 MB</b>
+              <span>Video estimate*</span><b>67 MB</b>
             </div>
             <div class="size-track"><span class="large"></span></div>
-            <div
-              class="rates"
-              role="group"
-              aria-label="Estimated video bitrate"
-            >
-              <button aria-pressed="true" data-rate="10">10 Mbps</button>
-              <button aria-pressed="false" data-rate="20">20 Mbps</button>
-              <button aria-pressed="false" data-rate="40">40 Mbps</button>
-              <output id="multiple">81× larger</output>
-            </div>
-            <small
-              >Video estimates exclude audio and container overhead. More
-              players, new chunks and audio can all increase replay size.</small
-            >
+            <small>*1080p 40mbps</small>
           </div>
         </div>
       </section>
@@ -174,7 +147,7 @@
           <a
             class="quiet-link"
             href="https://github.com/2x360/Timeline-releases/releases"
-            >GitHub releases <i data-lucide="arrow-up-right"></i
+            >GitHub Releases <i data-lucide="arrow-up-right"></i
           ></a>
         </div>
         <p class="log-status" role="status" hidden></p>
@@ -324,10 +297,10 @@
           <a class="brand" href="#home"
             ><img src="./assets/welcome-4-CiwwWFY2.png" alt="Timeline home"
           /></a>
-          <span>Made by 2x360 (Kiyne) and lwkSlick</span>
+          <span>Made by 2x360 (Kiyne)</span>
           <a href="#features">Features</a><a href="#changelog">Changelog</a
-          ><a href="https://github.com/2x360/Timeline-releases"
-            >GitHub <i data-lucide="arrow-up-right"></i
+          ><a href="https://github.com/2x360/Timeline-releases/releases"
+            >GitHub Releases <i data-lucide="arrow-up-right"></i
           ></a>
           <a class="icon" href="#home" aria-label="Back to top"
             ><i data-lucide="arrow-up"></i

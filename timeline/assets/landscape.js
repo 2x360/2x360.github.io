@@ -1,4 +1,4 @@
-// Canvas renderer shared by the interactive hero and the empty watch page.
+// Canvas renderer shared by the animated hero and the empty watch page.
 export function createLandscape(canvas) {
   const ctx = canvas.getContext("2d", { alpha: false });
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -7,7 +7,7 @@ export function createLandscape(canvas) {
     "rgb(" + a.map((v, i) => Math.round(mix(v, b[i], t))).join(",") + ")";
 
   let w, h, stars, hills, clouds;
-  let time = 16;
+  let time = 0;
 
   function landscape() {
     const box = canvas.getBoundingClientRect();
@@ -19,10 +19,10 @@ export function createLandscape(canvas) {
     );
     w = canvas.width = Math.round(box.width * scale);
     h = canvas.height = Math.round(box.height * scale);
-    // A fixed seed keeps each tree, cloud and star in place when scrubbing.
+    // A fixed seed keeps each tree, cloud and star in place through the cycle.
     let seed = 18387;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    stars = Array.from({ length: Math.round((w * h) / 3900) }, () => [
+    stars = Array.from({ length: Math.round((w * h) / 9800) }, () => [
       rand() * w,
       rand() * 0.59 * h,
       rand(),
@@ -55,113 +55,270 @@ export function createLandscape(canvas) {
       }
       return { x: x * w, y: y * h, tiles };
     });
-    // Stepped ridges. More distant layers use finer blocks and lighter atmospheric haze.
+    // Cache the expensive block geometry and atmospheric scattering at resize.
+    // The sky loop only composites the finished lighting passes.
     const profiles = [
       [
-        0.37, 0.4, 0.49, 0.55, 0.58, 0.64, 0.65, 0.63, 0.68, 0.63, 0.61, 0.62,
-        0.59,
+        0.32, 0.29, 0.46, 0.53, 0.57, 0.6, 0.63, 0.62, 0.6, 0.575, 0.578, 0.55,
+        0.5,
       ],
       [
-        0.46, 0.49, 0.57, 0.58, 0.65, 0.68, 0.7, 0.68, 0.66, 0.63, 0.67, 0.62,
+        0.36, 0.36, 0.48, 0.51, 0.58, 0.615, 0.66, 0.67, 0.63, 0.61, 0.62, 0.57,
         0.52,
       ],
       [
-        0.52, 0.57, 0.61, 0.67, 0.69, 0.71, 0.75, 0.74, 0.72, 0.68, 0.65, 0.58,
-        0.55,
+        0.45, 0.49, 0.5, 0.57, 0.59, 0.66, 0.68, 0.71, 0.68, 0.65, 0.6, 0.58,
+        0.56,
       ],
       [
-        0.59, 0.65, 0.71, 0.73, 0.76, 0.76, 0.78, 0.8, 0.76, 0.71, 0.69, 0.66,
-        0.61,
+        0.52, 0.54, 0.63, 0.67, 0.69, 0.7, 0.75, 0.75, 0.7, 0.66, 0.68, 0.63,
+        0.6,
       ],
       [
-        0.65, 0.71, 0.74, 0.79, 0.82, 0.8, 0.83, 0.84, 0.79, 0.76, 0.73, 0.7,
-        0.68,
+        0.59, 0.63, 0.655, 0.69, 0.74, 0.78, 0.82, 0.8, 0.745, 0.7, 0.69, 0.685,
+        0.64,
       ],
       [
-        0.77, 0.8, 0.84, 0.88, 0.9, 0.93, 0.91, 0.9, 0.86, 0.85, 0.81, 0.75,
-        0.73,
+        0.67, 0.73, 0.73, 0.79, 0.82, 0.84, 0.87, 0.89, 0.81, 0.79, 0.74, 0.73,
+        0.7,
+      ],
+      [
+        0.71, 0.78, 0.81, 0.86, 0.91, 0.95, 0.99, 0.97, 0.93, 0.83, 0.81, 0.75,
+        0.69,
       ],
     ];
-    hills = profiles.map((profile, layer) => {
-      const path = new Path2D();
-      const size = Math.max(
-        2,
-        Math.round(Math.min(w / 530, h / 220) * (1 + layer * 0.235)),
-      );
-      const step = (x, y, a, b) =>
-        path.rect(Math.round(x), Math.round(y), Math.ceil(a), Math.ceil(b));
-      function tree(x, ground, s) {
-        const top = ground - s * 14;
-        step(x, top, s, 15 * s);
-        for (let i = 0; i < 4; i++) {
-          const half = (0.84 + i * 0.5) * s,
-            y = top + (i * 2.95 + 1) * s;
-          step(x - half * 0.55, y, half * 1.1 + s, 1.65 * s);
-          step(x - half, y + s, half * 2 + s, s);
-          step(x - half * 0.27, y + 1.97 * s, half * 0.54 + s, s * 0.6);
-          step(x - half, y + 1.97 * s, s * 0.73, s * 0.42);
-          step(x + half, y + 1.97 * s, s * 0.73, s * 0.42);
+    const forestSeed = seed;
+    function terrain(night) {
+      seed = forestSeed;
+      const buffer = document.createElement("canvas");
+      buffer.width = w;
+      buffer.height = h;
+      const g = buffer.getContext("2d");
+      const unit = Math.min(h, w * 0.59);
+      const narrow = clamp((1.32 - w / h) * 1.7);
+      const brightX = mix(0.819, 0.875, narrow);
+      const block = (x, y, a, b, color) => {
+        g.fillStyle = color;
+        g.fillRect(Math.round(x), Math.round(y), Math.ceil(a), Math.ceil(b));
+      };
+      profiles.forEach((profile, i) => {
+        const size = Math.max(1, Math.round(unit * (0.002 + i * 0.00073)));
+        const base = (
+          night
+            ? [
+                "#303f61",
+                "#243451",
+                "#1c2943",
+                "#14223a",
+                "#101b2c",
+                "#0b1422",
+                "#070e18",
+              ]
+            : [
+                "#905e61",
+                "#644858",
+                "#3b374c",
+                "#26293d",
+                "#1b2131",
+                "#131a26",
+                "#0a1018",
+              ]
+        )[i];
+        const edge = night ? "#92baf4" : "#ffad60";
+        function pine(x, y, s) {
+          const height = s * (14 + rand() * 5);
+          const top = y - height;
+          block(x - s * 0.46, top, s, height + s, base);
+          const side = x < brightX * w ? 1 : -1;
+          for (let j = 0; j < 5; j++) {
+            const a = s * (0.78 + j * 0.54 + rand() * 0.5);
+            const b = top + j * height * 0.17;
+            block(x - a * 0.54, b, a * 1.08, s * 1.8, base);
+            block(x - a, b + s, a * 2, s * 1.75, base);
+            block(x - a * 0.45, b + s * 2.5, a * 0.9, s, base);
+            if (s < 1.8) continue;
+            for (let k = 0; k < 10; k++) {
+              const dx = a * (rand() * 2 - 1);
+              const dy = rand() * 2.1;
+              block(
+                x + dx,
+                b + s * (0.83 + dy),
+                s * 0.58,
+                s * 0.51,
+                rand() > 0.45 ? "#0003" : "#9dc8ca12",
+              );
+            }
+            g.globalAlpha = (0.045 + rand() * 0.28) * (night ? 0.35 : 1);
+            block(x + (side > 0 ? a - s * 0.08 : -a), b + s, s * 0.09, s, edge);
+            block(x + (side > 0 ? 0 : -a * 0.54), b, a * 0.54, s * 0.06, edge);
+            g.globalAlpha = 1;
+          }
+        }
+        const ground = [];
+        for (let x = 0; x < w + size; x += size) {
+          const u = Math.min(11.999, (x / w) * 12),
+            k = Math.floor(u);
+          const f = u - k;
+          const ridge = mix(
+            profile[k],
+            profile[k + 1],
+            mix(f, f * f * (3 - 2 * f), 0.54),
+          );
+          const rough =
+            0.008 * Math.sin(6 * u + i) +
+            0.004 * Math.sin(17 * u + 7 * i) +
+            0.003 * Math.sin(34 * u) +
+            rand() * 0.006;
+          const y =
+            Math.round(
+              ((ridge + rough + narrow * (1 - ridge) * 0.4) * h) / size,
+            ) * size;
+          ground.push(y);
+          block(x, y, size, h - y, base);
+          block(
+            x,
+            y,
+            size,
+            unit * (0.038 + rand() * 0.09),
+            rand() > 0.6 ? "#ffffff02" : "#00000005",
+          );
+          // Snow and copper-lit cliff edges along the high western face.
+          if (!narrow && i === 0 && y < h * 0.414) {
+            block(
+              x,
+              y,
+              size,
+              (0.418 - y / h) * h * (0.12 + rand() * 0.105),
+              "#8e94ab",
+            );
+            block(x, y, size, size * 1.5, night ? "#afc4e6" : "#ffb391");
+          }
+          if (x < w * 0.322 && i < 4 && rand() < 0.12) {
+            g.globalAlpha = rand() * 0.15;
+            block(x, y, size, unit * rand() * 0.056, edge);
+            g.globalAlpha = 1;
+          }
+        }
+        for (let x = 0; x < w; x += size * (0.42 + rand() * 1.15)) {
+          const y = ground[Math.floor(x / size)];
+          if (y < h * 0.43 || rand() > 0.78) continue;
+          pine(x, y, size * (0.13 + rand() ** 2 * (0.25 + 0.075 * i)));
+        }
+        if (i === 6)
+          for (const [pos, s] of [
+            [0.001, 0.041],
+            [0.055, 0.019],
+            [0.096, 0.012],
+            [0.137, 0.009],
+            [0.954, 0.019],
+            [0.995, 0.044],
+          ]) {
+            pine(w * pos, ground[Math.floor((pos * w) / size)], unit * s);
+          }
+        // Mist builds up below the crest. Each nearer ridge occludes the last.
+        if (i < 6) {
+          const fog = document.createElement("canvas");
+          fog.width = Math.ceil(w / 6);
+          fog.height = Math.ceil(h / 6);
+          const f = fog.getContext("2d");
+          const tint = night
+            ? "124,162,216"
+            : i < 2
+              ? "255,176,146"
+              : "184,163,186";
+          const band = f.createLinearGradient(
+            0,
+            (-h * 0.03) / 6,
+            0,
+            (h * 0.18) / 6,
+          );
+          for (const [p, a] of [
+            [0, 0],
+            [0.17, 0.03],
+            [0.47, 0.55],
+            [0.8, 0.22],
+            [1, 0],
+          ])
+            band.addColorStop(p, "rgba(" + tint + "," + a + ")");
+          for (let col = 0; col < fog.width; col++) {
+            const u = (col * 6) / w;
+            const level =
+              ground[Math.floor((col * 6) / size)] +
+              h * (0.011 * Math.sin(u * 24 + i) + 0.006 * Math.sin(u * 65));
+            f.setTransform(1, 0, 0, 1, col, level / 6);
+            f.globalAlpha = 0.74 + 0.21 * Math.cos(31 * u + i);
+            f.fillStyle = band;
+            f.fillRect(0, (-h * 0.03) / 6, 1, (h * 0.21) / 6);
+          }
+          g.save();
+          g.filter = "blur(" + Math.max(1, unit * 0.011) + "px)";
+          g.globalAlpha = (night ? 0.38 : 0.83) * (1 - i * 0.065);
+          g.drawImage(fog, 0, 0, w, h);
+          g.restore();
+        }
+      });
+      // Keep the scattering inside the landscape silhouette.
+      g.globalCompositeOperation = "source-atop";
+      const sx = brightX * w,
+        sy = h * mix(0.51, 0.66, narrow);
+      if (!night) {
+        const glow = g.createRadialGradient(sx, sy, 0, sx, sy, h * 0.46);
+        glow.addColorStop(0, "#ffad40ee");
+        glow.addColorStop(0.24, "#ff883c99");
+        glow.addColorStop(0.58, "#fa855337");
+        glow.addColorStop(1, "#ff816000");
+        g.fillStyle = glow;
+        g.fillRect(0, 0, w, h);
+        const light = g.createLinearGradient(0, sy, 0, h);
+        light.addColorStop(0, "#ffd58d42");
+        light.addColorStop(1, "#ffac6200");
+        g.filter = "blur(" + Math.max(1, unit * 0.006) + "px)";
+        g.fillStyle = light;
+        for (let k = 0; k < 18; k++) {
+          const dx = (rand() - 0.67) * h;
+          g.globalAlpha = 0.15 + rand() * 0.57;
+          g.beginPath();
+          g.moveTo(sx, sy);
+          g.lineTo(sx + dx, h);
+          g.lineTo(sx + dx + rand() * 0.075 * h, h);
+          g.fill();
         }
       }
-      for (let x = 0; x < w; x += size) {
-        const u = (x / w) * 12;
-        const i = Math.floor(u);
-        const ridge = mix(profile[i], profile[i + 1], u - i);
-        const detail =
-          Math.sin(u * 5 + layer) * 0.009 +
-          Math.sin(u * 12 + layer * 3) * 0.004 +
-          rand() * 0.006;
-        const lift = clamp((1.32 - w / h) * 1.7);
-        const y =
-          Math.round(
-            ((ridge + detail + lift * (1 - ridge) * 0.36) * h) / size,
-          ) * size;
-        step(x, y, size + 1, h - y);
-        if (layer > 0 && rand() < 0.32)
-          tree(x, y, size * (0.14 + rand() ** 2 * 0.55));
-        if (layer === 5 && (u < 1.5 || u > 10.7) && rand() < 0.125)
-          tree(x, y, size * (0.85 + rand() ** 2 * 1.22));
-      }
-      if (layer === 5) {
-        const unit = Math.min(h, w * 0.5);
-        tree(w * 0.034, h * 0.83, unit * 0.026);
-        tree(w * 0.097, h * 0.85, unit * 0.015);
-        tree(w * 0.988, h * 0.81, unit * 0.029);
-        tree(w * 0.946, h * 0.84, unit * 0.018);
-      }
-      return path;
-    });
+      return buffer;
+    }
+    hills = [terrain(false), terrain(true)];
     paint();
   }
-
   function paint() {
-    const t = time / 30;
-    const night = clamp((t - 0.54) * 3.1);
-    const day = clamp((0.54 - t) * 2.2);
+    const angle = time * Math.PI * 2;
+    const arc = Math.sin(angle);
+    const elevation = arc * (0.08 + 0.92 * arc * arc);
+    const night = clamp(elevation * 1.55);
+    const day = clamp(-elevation * 1.14);
     const dusk = 1 - night - day;
     function shade(noon, sunset, midnight) {
       return rgb(sunset, day ? noon : midnight, day || night);
     }
     const gradient = ctx.createLinearGradient(0, 0, 0, h);
-    gradient.addColorStop(0, shade([14, 48, 82], [12, 21, 39], [5, 9, 20]));
+    gradient.addColorStop(0, shade([14, 48, 82], [21, 33, 55], [5, 9, 20]));
     gradient.addColorStop(
       0.32,
       shade([47, 110, 159], [40, 54, 82], [14, 24, 50]),
     );
     gradient.addColorStop(
       0.54,
-      shade([112, 176, 209], [108, 87, 108], [31, 48, 80]),
+      shade([112, 176, 209], [105, 85, 102], [31, 48, 80]),
     );
     gradient.addColorStop(
-      0.69,
-      shade([213, 228, 231], [239, 143, 106], [48, 73, 108]),
+      0.64,
+      shade([213, 228, 231], [239, 125, 81], [48, 73, 108]),
     );
     gradient.addColorStop(1, "#111319");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
     const narrow = clamp((1.32 - w / h) * 1.7);
-    const x = w * (mix(0.829, 0.88, narrow) + (t - 0.53) * 0.15);
-    const y = h * (mix(0.542, 0.665, narrow) + (t - 0.53) * 0.75);
+    const x = w * (mix(0.819, 0.875, narrow) + elevation * mix(0.05, -0.064, narrow));
+    const y = h * (mix(0.513, 0.655, narrow) + elevation * 0.34);
     function halo(cx, cy, r, inner, outer) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
       g.addColorStop(0, inner);
@@ -172,7 +329,18 @@ export function createLandscape(canvas) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(Math.min(w / h, 1.65), 1);
-    halo(0, 0, h * 0.39, "rgba(255,147,72," + dusk + ")", "rgba(255,123,61,0)");
+    halo(
+      0,
+      0,
+      h * 0.326,
+      "rgba(255,128,46," + dusk + ")",
+      "rgba(255,123,61,0)",
+    );
+    ctx.restore();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(3.8, 1);
+    halo(0, 0, h * 0.138, "rgba(255,169,60," + dusk + ")", "#ff714000");
     ctx.restore();
     ctx.fillStyle = "#fffbec";
     for (const [sx, sy, alpha, r] of stars) {
@@ -181,30 +349,34 @@ export function createLandscape(canvas) {
       ctx.fillRect(Math.floor(sx), Math.floor(sy), s, s);
     }
     ctx.globalAlpha = 1;
-    function orb(cx, cy, light, base) {
-      const s = Math.round(Math.min(w * 0.058, h * 0.062));
-      halo(cx, cy, s * 3.9, light + "99", light + "00");
-      halo(cx, cy, s * 1.4, light + "dd", light + "00");
+    function orb(cx, cy, light, base, opacity) {
+      const s = Math.round(Math.min(w * 0.054, h * 0.049));
+      ctx.globalAlpha = opacity;
+      halo(cx, cy, s * 3.4, light + "83", light + "00");
+      halo(cx, cy, s * 1.6, light + "be", light + "00");
       ctx.fillStyle = base;
       ctx.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), s, s);
+      ctx.globalAlpha = 1;
     }
-    if (t < 0.78) orb(x, y, "#ffb341", "#fff6b4");
-    if (t > 0.67)
+    if (elevation < 0.4)
+      orb(x, y, "#ffbd45", "#fffacaaf", clamp(1 - elevation * 2.5));
+    if (night > 0)
       orb(
-        w * (0.08 + 0.28 * (t - 0.67)),
-        h * (0.78 - 1.55 * (t - 0.67)),
-        "#7894d5",
-        "#e6f2ff",
+        w * (0.205 + 0.064 * Math.cos(angle)),
+        h * mix(0.62 - 0.4 * elevation, 0.24 - 0.05 * elevation, narrow),
+        "#91afe2",
+        "#e7f3ff94",
+        night,
       );
     for (const cloud of clouds) {
       const warmth = clamp(
         1 - Math.hypot((cloud.x - x) / w, (cloud.y - y) / h) * 2,
       );
       const light = shade([204, 233, 252], [255, 163, 111], [89, 104, 138]);
-      const body = shade([129, 172, 206], [96, 83, 106], [32, 42, 67]);
-      ctx.globalAlpha = 0.18 + 0.52 * warmth;
+      const body = shade([129, 172, 206], [144, 95, 97], [32, 42, 67]);
+      ctx.globalAlpha = 0.21 + 0.56 * warmth;
       for (const [dx, dy, cw, ch] of cloud.tiles) {
-        const left = cloud.x + dx + (t - 0.53) * w * 0.13;
+        const left = cloud.x + dx + Math.sin(angle * 2) * w * 0.04;
         const top = cloud.y + dy;
         ctx.fillStyle = light;
         ctx.fillRect(left, top + ch * 0.65, cw, ch * 0.36 + 1);
@@ -213,56 +385,22 @@ export function createLandscape(canvas) {
       }
     }
     ctx.globalAlpha = 1;
-    const mist = [
-      [90, 78, 104],
-      [67, 62, 88],
-      [46, 47, 69],
-      [32, 34, 52],
-      [21, 24, 37],
-      [12, 14, 19],
-    ];
-    hills.forEach((path, i) => {
-      const fade = 1 - i / 5;
-      const base = shade(
-        [33 + fade * 99, 45 + fade * 115, 57 + fade * 135],
-        mist[i],
-        [9 + fade * 17, 12 + fade * 25, 19 + fade * 43],
-      );
-      const ridge = ctx.createLinearGradient(0, 0, w, 0);
-      ridge.addColorStop(0, base);
-      ridge.addColorStop(0.48, base);
-      ridge.addColorStop(
-        0.82,
-        shade(
-          [33 + fade * 112, 45 + fade * 125, 57 + fade * 145],
-          [
-            [213, 123, 86],
-            [177, 94, 69],
-            [106, 63, 65],
-            [61, 41, 53],
-            [30, 27, 37],
-            [12, 14, 19],
-          ][i],
-          [9 + fade * 17, 12 + fade * 25, 19 + fade * 43],
-        ),
-      );
-      ridge.addColorStop(1, base);
-      ctx.fillStyle = ridge;
-      ctx.fill(path);
-      if (i < 4 && dusk > 0.01) {
-        ctx.save();
-        ctx.clip(path);
-        ctx.globalAlpha = dusk * (0.63 - i * 0.12);
-        halo(x, y + h * 0.09, h * 0.33, "#ffb762", "#fda77300");
-        ctx.restore();
-      }
-    });
+    ctx.drawImage(hills[0], 0, 0);
+    const cool = night + day * 0.86;
+    if (cool > 0) {
+      ctx.globalAlpha = cool;
+      ctx.drawImage(hills[1], 0, 0);
+      ctx.globalAlpha = 1;
+    }
   }
 
-  new ResizeObserver(landscape).observe(canvas);
-  landscape();
-  return (seconds) => {
-    time = seconds;
+  let resizeFrame;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(landscape);
+  }).observe(canvas);
+  return (phase) => {
+    time = phase;
     if (w && h) paint();
   };
 }

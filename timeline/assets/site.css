@@ -135,7 +135,6 @@ svg {
 .tabs,
 nav,
 .controller,
-.transport,
 .more,
 .section-head,
 footer,
@@ -175,7 +174,7 @@ footer a,
 .small svg {
   width: 17px;
 }
-body:has(dialog[open], .expanded) {
+body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog p {
@@ -537,8 +536,7 @@ main {
 .storage #size-title {
   max-width: 9em;
 }
-.bar-title,
-.rates {
+.bar-title {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -548,8 +546,7 @@ main {
   margin-bottom: 10px;
   font-weight: 510;
 }
-.bar-title b,
-#multiple {
+.bar-title b {
   font-size: 15px;
 }
 .bar-title:first-child b {
@@ -573,31 +570,10 @@ main {
   background: var(--accent);
 }
 .large {
-  width: 25%;
-  transition: width 0.55s var(--ease);
+  width: 100%;
   background:
     repeating-linear-gradient(-45deg, #a5adb4 0 1px, transparent 1px 5px),
     #7c858d;
-}
-.rates button {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px #ffffff20;
-  padding: 7px 13px;
-  color: #bac2c8;
-}
-.rates button:hover {
-  background: #ffffff0b;
-}
-.rates [aria-pressed="true"] {
-  background: #393f45;
-  color: #fff;
-}
-#multiple {
-  margin-left: auto;
-  color: var(--accent);
 }
 .measure small {
   display: block;
@@ -950,7 +926,7 @@ nav a:hover,
 .icon:active {
   transform: translateY(1px);
 }
-/* The first frame is always dusk. Only a direct interaction starts playback. */
+/* The sky sits below the wordmark and fades into the editor tour. */
 #home {
   position: relative;
   isolation: isolate;
@@ -973,21 +949,21 @@ nav a:hover,
   z-index: -1;
   background:
     radial-gradient(
-      ellipse 51% 66% at 18% 49%,
-      #090d1c92 10%,
-      #10142460 48%,
+      ellipse 34% 55% at 50% 46%,
+      #090d1c80 10%,
+      #10142444 48%,
       transparent 85%
     ),
-    linear-gradient(transparent 69%, #0e101489 84%, var(--paper) 100%);
+    linear-gradient(transparent 79%, #0e101439 90%, var(--paper) 100%);
 }
 .intro {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  text-align: center;
   justify-content: center;
-  padding: 55px 0 70px;
+  padding: 30px 0 114px;
 }
 .intro h1 {
   width: min(100%, clamp(345px, 31vw, 510px));
@@ -1038,144 +1014,6 @@ nav a:hover,
   gap: 12px;
   margin-top: 30px;
 }
-.sky-controls {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 30px;
-  color: #faf9f6;
-}
-.transport {
-  gap: 2px;
-  margin-left: -8px;
-}
-.transport svg {
-  fill: currentColor;
-  width: 16px;
-  stroke-width: 1.65;
-}
-#play svg {
-  width: 20px;
-}
-#play:not(.active) svg:last-child,
-#play.active svg:first-child,
-#home:not(.expanded) #expand svg:last-child,
-.expanded #expand svg:first-child {
-  display: none;
-}
-.ruler {
-  height: 52px;
-  position: relative;
-  flex: 1;
-  --pos: 53.333%;
-  isolation: isolate;
-}
-.ticks {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to right,
-    var(--accent) var(--pos),
-    #f8f5f182 var(--pos)
-  );
-  mask:
-    repeating-linear-gradient(to right, #000 0 1px, transparent 1px 100%) 0
-      center/0.83333% 22% repeat-x,
-    repeating-linear-gradient(to right, #000 0 1px, transparent 1px 100%) 0
-      center/4.16667% 42% repeat-x,
-    repeating-linear-gradient(to right, #000 0 1px, transparent 1px 100%) 0
-      center/16.66667% 58% repeat-x;
-}
-.ruler input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  cursor: ew-resize;
-  appearance: none;
-}
-.ruler input::-webkit-slider-thumb {
-  appearance: none;
-  width: 1px;
-  height: 48px;
-}
-.ruler:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.needle {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  width: 2px;
-  background: var(--accent);
-  left: var(--pos);
-  translate: -1px;
-  pointer-events: none;
-  z-index: 2;
-}
-.needle:before {
-  content: "";
-  position: absolute;
-  left: -5px;
-  top: -2px;
-  width: 12px;
-  height: 10px;
-  background: var(--accent);
-  clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 50%);
-}
-.marker {
-  position: absolute;
-  top: 50%;
-  translate: -50% -50%;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-}
-.marker:after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  rotate: 45deg;
-  background: var(--accent);
-  border: 2px solid #171926;
-}
-.marker.current {
-  pointer-events: none;
-}
-.marker:hover:after {
-  scale: 1.3;
-}
-.time {
-  font: 14px var(--tc);
-  color: #a9adb7;
-  font-variant-numeric: tabular-nums;
-}
-.time span {
-  color: var(--accent);
-}
-#expand {
-  margin-right: -10px;
-}
-#home.expanded {
-  position: fixed;
-  inset: 0;
-  min-height: 0;
-  height: 100dvh;
-  z-index: 100;
-  justify-content: flex-end;
-}
-.expanded .intro,
-.expanded header {
-  display: none;
-}
-#home.expanded:after {
-  background: linear-gradient(transparent 79%, #05070bd9);
-}
-/* Editor tour */
 main section:not(#home) h2 {
   font-size: clamp(36px, 3.75vw, 58px);
   letter-spacing: -0.061em;
@@ -1375,12 +1213,6 @@ dialog h2 {
   .brand {
     width: 110px;
   }
-  .transport .icon {
-    width: 34px;
-  }
-  .sky-controls {
-    gap: 14px;
-  }
   .end-bar {
     gap: 18px;
   }
@@ -1417,10 +1249,6 @@ dialog h2 {
   }
   .github {
     font-size: 13px;
-  }
-  .sky-controls {
-    margin-bottom: 18px;
-    gap: 12px;
   }
 
   .tour,
@@ -1516,9 +1344,9 @@ dialog h2 {
     min-height: clamp(575px, 81svh, 700px);
   }
   .intro {
-    padding: 28px 0 80px;
+    padding: 10px 0 122px;
   }
-  #home:not(.expanded):after {
+  #home:after {
     background:
       radial-gradient(
         ellipse 74% 55% at 50% 42%,
@@ -1526,7 +1354,7 @@ dialog h2 {
         #13182755 52%,
         transparent 80%
       ),
-      linear-gradient(transparent 71%, var(--paper) 100%);
+      linear-gradient(transparent 86%, var(--paper) 100%);
   }
   .intro h1 {
     width: min(74vw, 345px);
@@ -1556,47 +1384,6 @@ dialog h2 {
     width: 20px;
     height: 20px;
   }
-  .time {
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  .transport {
-    gap: 0;
-  }
-  .transport .icon {
-    width: 30px;
-  }
-  .transport svg {
-    width: 14px;
-  }
-  .sky-controls {
-    gap: 8px;
-  }
-  #expand {
-    width: 34px;
-  }
-  #expand svg {
-    width: 17px;
-  }
-  .ticks {
-    mask:
-      repeating-linear-gradient(90deg, black 0 1px, transparent 1px 5px)
-        center/100% 20% no-repeat,
-      repeating-linear-gradient(90deg, black 0 1px, transparent 1px 25px)
-        center/100% 44% no-repeat;
-  }
-  .marker {
-    width: 16px;
-  }
-  .marker:after {
-    width: 6px;
-    height: 6px;
-    border-width: 1px;
-  }
-  .needle {
-    top: 9px;
-    bottom: 9px;
-  }
   .tour-bar {
     gap: 12px;
   }
@@ -1622,19 +1409,6 @@ dialog h2 {
   .tabs [aria-pressed="true"] {
     box-shadow: none;
     background: #ffd1861c;
-  }
-  .rates {
-    flex-wrap: wrap;
-  }
-  .rates button {
-    padding: 8px;
-    font-size: 13px;
-  }
-  .rates {
-    gap: 5px;
-  }
-  #multiple {
-    font-size: 12px;
   }
   .journal-header {
     align-items: baseline;
@@ -1679,12 +1453,6 @@ dialog h2 {
   }
 }
 @media (max-width: 380px) {
-  .time {
-    font-size: 0;
-  }
-  .time span {
-    font-size: 12px;
-  }
   .hero-copy {
     font-size: 13.5px;
   }
@@ -1698,5 +1466,78 @@ dialog h2 {
   }
   .hero-copy {
     max-width: 32em;
+  }
+}
+
+@media (max-width: 375px) {
+  #home .github svg {
+    display: none;
+  }
+  #home .github {
+    font-size: 12px;
+  }
+  footer .end-bar {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes measure {
+    from {
+      scale: 0 1;
+    }
+  }
+  .intro > *,
+  .revealed,
+  .guide details[open] > :not(summary) {
+    animation: enter 0.62s cubic-bezier(0.19, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  .intro .hero-copy {
+    --delay: 70ms;
+  }
+  .intro .actions {
+    --delay: 135ms;
+  }
+  .measure.revealed .size-track span {
+    transform-origin: left;
+    animation: measure 0.8s 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .tabs button:active strong {
+    translate: 3px 0;
+  }
+  .tabs strong {
+    transition: translate 0.15s;
+  }
+  .btn:active,
+  .icon:active,
+  .full-shot:active {
+    scale: 0.96;
+  }
+  .btn,
+  .icon,
+  .full-shot {
+    transition:
+      scale 0.15s,
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.2s;
+  }
+  .github:hover svg:last-child:not(:first-child),
+  .quiet-link:hover svg {
+    translate: 2px -2px;
+  }
+  .github svg,
+  .quiet-link svg {
+    transition: translate 0.22s;
   }
 }
