@@ -9,6 +9,19 @@ const [token, attribution] = location.hash.slice(1).split('?', 2);
 const clip = parseClip(token);
 window.addEventListener('hashchange', () => location.reload());
 
+// Keep rich previews when someone copies a link again from the player.
+// Only the site owner can set the Worker origin. Never trust a host in a shared URL.
+let shareUrl = location.href;
+if (clip && attribution && new URLSearchParams(attribution).has('s')) {
+  fetch('./worker.txt', {credentials: 'omit', redirect: 'error'})
+    .then(response => response.ok ? response.text() : '')
+    .then(value => {
+      const origin = value.trim().replace(/\/$/, '');
+      if (/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(origin))
+        shareUrl = origin + '/' + token + '?' + new URLSearchParams(attribution);
+    }).catch(() => {});
+}
+
 function message(title, body) {
   video.hidden = true;
   $('#playback').hidden = true;
@@ -68,12 +81,12 @@ if (clip) {
   expiry();
   if (clip.expires) setInterval(expiry, 30000);
   $('#copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(location.href); notice('Link copied'); }
+    try { await navigator.clipboard.writeText(shareUrl); notice('Link copied'); }
     catch { notice('Copy the address from your browser.'); }
   };
   if (navigator.share) {
     $('#share').hidden = false;
-    $('#share').onclick = () => navigator.share({title: document.title, url: location.href})
+    $('#share').onclick = () => navigator.share({title: document.title, url: shareUrl})
       .catch(e => { if (e.name !== 'AbortError') notice('Use Copy link instead.'); });
   }
 
