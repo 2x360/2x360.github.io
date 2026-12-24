@@ -1,3 +1,79 @@
+// Paint a fixed lunar surface once. Coordinates are in lunar radii.
+function lunarSurface() {
+  const disc = document.createElement("canvas");
+  disc.width = disc.height = 192;
+  const g = disc.getContext("2d");
+  g.setTransform(96, 0, 0, 96, 96, 96);
+  g.beginPath();
+  g.arc(0, 0, 1, 0, Math.PI * 2);
+  g.clip();
+  const light = g.createRadialGradient(-0.27, -0.32, 0, 0, 0, 1);
+  light.addColorStop(0, "#fffef5");
+  light.addColorStop(0.7, "#edf3ff");
+  light.addColorStop(0.94, "#d1def5");
+  light.addColorStop(1, "#afc5eb");
+  g.fillStyle = light;
+  g.fillRect(-1, -1, 2, 2);
+
+  // Overlapping patches form the darker lunar plains.
+  for (const [x, y, r] of [
+    [-0.52, -0.24, 0.48],
+    [-0.28, -0.47, 0.35],
+    [-0.67, 0.18, 0.29],
+    [0.17, -0.34, 0.24],
+    [0.45, -0.16, 0.33],
+    [0.68, 0.12, 0.2],
+    [-0.18, 0.31, 0.24],
+  ]) {
+    const sea = g.createRadialGradient(x, y, 0, x, y, r);
+    sea.addColorStop(0, "#52668d48");
+    sea.addColorStop(0.63, "#50648733");
+    sea.addColorStop(1, "#53678c00");
+    g.fillStyle = sea;
+    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+
+  // Recessed craters have a shaded upper wall and a sunlit lower rim.
+  for (const [x, y, r] of [
+    [-0.48, -0.28, 0.19],
+    [-0.26, -0.57, 0.085],
+    [-0.68, 0.1, 0.11],
+    [0.34, -0.21, 0.14],
+    [0.54, -0.04, 0.068],
+    [0.14, -0.5, 0.086],
+    [0.71, -0.39, 0.065],
+    [-0.18, 0.53, 0.13],
+    [-0.38, 0.38, 0.059],
+    [0.39, 0.48, 0.085],
+    [0.21, 0.63, 0.046],
+    [-0.13, -0.07, 0.07],
+  ]) {
+    const pit = g.createLinearGradient(
+      x - r * 0.45,
+      y - r,
+      x + r * 0.45,
+      y + r,
+    );
+    pit.addColorStop(0, "#54699091");
+    pit.addColorStop(0.47, "#7586a75e");
+    pit.addColorStop(0.76, "#9caece30");
+    pit.addColorStop(1, "#ffffffeb");
+    g.fillStyle = pit;
+    g.beginPath();
+    g.ellipse(
+      x,
+      y,
+      r * (1 - 0.4 * Math.hypot(x, y)),
+      r,
+      Math.atan2(y, x),
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  return disc;
+}
+
 // Canvas renderer shared by the animated hero and the empty watch page.
 export function createLandscape(canvas) {
   const ctx = canvas.getContext("2d", { alpha: false });
@@ -8,6 +84,7 @@ export function createLandscape(canvas) {
 
   let w, h, stars, hills, clouds;
   let time = 0;
+  const moon = lunarSurface();
 
   function landscape() {
     const box = canvas.getBoundingClientRect();
@@ -317,7 +394,8 @@ export function createLandscape(canvas) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
     const narrow = clamp((1.32 - w / h) * 1.7);
-    const x = w * (mix(0.819, 0.875, narrow) + elevation * mix(0.05, -0.064, narrow));
+    const x =
+      w * (mix(0.819, 0.875, narrow) + elevation * mix(0.05, -0.064, narrow));
     const y = h * (mix(0.513, 0.655, narrow) + elevation * 0.34);
     function halo(cx, cy, r, inner, outer) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
@@ -349,14 +427,21 @@ export function createLandscape(canvas) {
       ctx.fillRect(Math.floor(sx), Math.floor(sy), s, s);
     }
     ctx.globalAlpha = 1;
-    function moon(cx, cy, light, base, opacity) {
-      const s = Math.round(Math.min(w * 0.054, h * 0.049));
-      ctx.globalAlpha = opacity;
-      halo(cx, cy, s * 3.4, light + "83", light + "00");
-      halo(cx, cy, s * 1.6, light + "be", light + "00");
-      ctx.fillStyle = base;
-      ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
-      ctx.globalAlpha = 1;
+    // Two falloff distances blend a close bloom into a wider atmospheric glow.
+    function glow(cx, cy, radius, color, intensity) {
+      const reach = radius * 8;
+      const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
+      for (let i = 0; i <= 32; i++) {
+        const d = Math.max(0, i / 4 - 1);
+        const strength =
+          0.58 * Math.exp(-d * 2.3) + 0.42 * Math.exp((-d * d) / 6);
+        bloom.addColorStop(
+          i / 32,
+          "rgba(" + color + "," + intensity * strength + ")",
+        );
+      }
+      ctx.fillStyle = bloom;
+      ctx.fillRect(cx - reach, cy - reach, 2 * reach, 2 * reach);
     }
     if (elevation < 0.4) {
       // The solar limb sits a quarter of the way into the gradient.
@@ -374,19 +459,23 @@ export function createLandscape(canvas) {
       sun.addColorStop(0.68, "#ffa63c10");
       sun.addColorStop(1, "#ff983600");
       ctx.globalAlpha = clamp(1 - elevation * 2.5);
-      halo(x, y, radius * 8, "#ffb93872", "#ff942000");
+      glow(x, y, radius, "255,183,59", 0.58);
       ctx.fillStyle = sun;
       ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
       ctx.globalAlpha = 1;
     }
-    if (night > 0)
-      moon(
-        w * (0.205 + 0.064 * Math.cos(angle)),
-        h * mix(0.62 - 0.4 * elevation, 0.24 - 0.05 * elevation, narrow),
-        "#91afe2",
-        "#e7f3ff94",
-        night,
-      );
+    if (night > 0) {
+      const mx = w * (0.205 + 0.064 * Math.cos(angle));
+      const my =
+        h * mix(0.62 - 0.4 * elevation, 0.24 - 0.05 * elevation, narrow);
+      const radius = Math.min(w * 0.033, h * 0.03);
+      ctx.save();
+      ctx.globalAlpha = night;
+      glow(mx, my, radius, "159,195,255", 0.44);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(moon, mx - radius, my - radius, 2 * radius, 2 * radius);
+      ctx.restore();
+    }
     for (const cloud of clouds) {
       const warmth = clamp(
         1 - Math.hypot((cloud.x - x) / w, (cloud.y - y) / h) * 2,

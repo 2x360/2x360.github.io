@@ -121,4 +121,4 @@ if (clip?.expires && clip.expires <= Date.now()) {
   message('Invalid clip link', 'Ask the sender to copy the link again from Timeline.');
 }
 
-import('../assets/landscape.js?v=3').then(({createLandscape}) => createLandscape($('.sky')));
+import('../assets/landscape.js?v=4').then(({createLandscape}) => createLandscape($('.sky')));

@@ -1,4 +1,4 @@
-import { createLandscape } from "./landscape.js?v=3";
+import { createLandscape } from "./landscape.js?v=4";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const sky = document.querySelector(".sky");
