@@ -27,8 +27,8 @@
     <meta name="twitter:image" content="https://2x360.github.io/timeline/assets/cut-HdX1lczo.jpg">
     <meta name="twitter:image:alt" content="Timeline for Minecraft">
     <link rel="icon" href="./assets/icon-4Y_C9dch.png" />
-    <script type="module" crossorigin src="./assets/index-kzZZoT-q.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CJfsAuuj.css">
+    <script type="module" crossorigin src="./assets/index-kzZZoT-q.js?v=3"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CJfsAuuj.css?v=3">
   </head>
   <body>
     <main>
@@ -174,25 +174,33 @@
       <section id="features" class="cut-section" aria-labelledby="cut-title">
         <div class="wrap cut-layout">
           <div class="cut-text">
-            <h2 id="cut-title">Reframe <br />the fight.</h2>
-            <p>
-              Press <kbd>F9</kbd> to save the last minute. Watch the hit at
-              quarter speed or drag the frame to line up a vertical clip.
-            </p>
+            <h2 id="cut-title">Play now. <br />Render later.</h2>
+            <p>Press <kbd>F9</kbd> to save the action. Timeline records what happened in the game, so you can decide how it looks later.</p>
           </div>
-          <div class="modes" role="group" aria-label="Preview format">
-            <button aria-pressed="false" data-cut="wide">
-              <i data-lucide="monitor"></i>Original clip<span>16:9</span>
-            </button>
-            <button aria-pressed="false" data-cut="slow">
-              <i data-lucide="gauge"></i>Slow motion<span>0.25×</span>
-            </button>
-            <button aria-pressed="true" data-cut="portrait">
-              <i data-lucide="smartphone"></i>Vertical short<span>9:16</span>
-            </button>
-          </div>
+          <ul class="advantages">
+            <li>
+              <i data-lucide="gauge"></i>
+              <div><strong>Light on low-end PCs</strong>
+                <p>Keep playing without encoding video in the background.</p>
+              </div>
+            </li>
+            <li>
+              <i data-lucide="monitor"></i>
+              <div><strong>Any FPS, any resolution</strong>
+                <p>Export at 4K and 60 FPS even if you played at 720p and 30 FPS.</p>
+              </div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+              </svg>
+              <div><strong>Change settings after recording</strong>
+                <p>Adjust your field of view, hide the HUD or turn on shaders before you export.</p>
+              </div>
+            </li>
+          </ul>
           <div class="bench">
-            <div class="monitor" data-mode="portrait">
+            <div class="monitor">
               <video
                 muted
                 playsinline
@@ -200,20 +208,6 @@
                 poster="./assets/cut-HdX1lczo.jpg"
                 aria-label="Timeline arena clip preview"
               ></video>
-              <div class="gate">
-                <div class="guides"></div>
-                <span class="grip liquid-glass"
-                  ><i data-lucide="move-horizontal"></i
-                ></span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value="50"
-                aria-label="Horizontal position of the portrait crop"
-                class="pan"
-              />
             </div>
             <div class="deck">
               <div class="deck-controls">
@@ -221,7 +215,7 @@
                   <i data-lucide="play"></i><i data-lucide="pause"></i>
                 </button>
                 <span class="counter"><b>00:02.45</b> / 00:10</span>
-                <span class="cut-hint" aria-live="polite">Drag to reframe</span>
+                <span class="cut-hint" aria-live="polite">Drag to scrub</span>
                 <button
                   class="icon"
                   id="reset-cut"
