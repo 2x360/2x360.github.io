@@ -456,7 +456,9 @@ main {
 .screen svg {
   position: absolute;
   right: 12px;
-  bottom: 12px;
+  top: 12px;
+  opacity: 0;
+  transition: opacity 0.2s;
   width: 40px;
   height: 40px;
   background: #0b0b0bbb;
@@ -464,6 +466,9 @@ main {
   padding: 10px;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+}
+.screen:is(:hover, :focus-visible) svg {
+  opacity: 1;
 }
 .tour-bar,
 .full-shot,
@@ -528,7 +533,7 @@ main {
   margin-top: 22px;
   line-height: 1.5;
   font-size: 13px;
-  max-width: 40em;
+  max-width: none;
 }
 .journal {
   padding-block: var(--pad);
@@ -1099,12 +1104,12 @@ dialog h2 {
     min-height: clamp(575px, 81svh, 700px);
   }
   .intro {
-    padding: 10px 0 122px;
+    padding: 10px 0 168px;
   }
   #home:after {
     background:
       radial-gradient(
-        ellipse 74% 55% at 50% 42%,
+        ellipse 63% 42% at 50% 39%,
         #090d1c9c,
         #13182755 52%,
         transparent 80%
@@ -1120,7 +1125,7 @@ dialog h2 {
     margin-top: 20px;
   }
   .actions {
-    margin-top: 25px;
+    margin-top: 22px;
     gap: 10px;
   }
   .btn {
@@ -1129,15 +1134,31 @@ dialog h2 {
     height: 46px;
     gap: 8px;
   }
-  .actions .secondary {
-    font-size: 0;
-    gap: 0;
-    padding: 0;
-    width: 46px;
+  .intro .actions {
+    gap: 8px;
   }
-  .actions .secondary svg {
-    width: 20px;
-    height: 20px;
+  .actions .btn {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .hero-detail {
+    display: block;
+    margin-inline: auto;
+    max-width: 20em;
+    text-wrap: balance;
+  }
+  .hero-copy br {
+    display: none;
+  }
+
+  .hero-copy .durations {
+    white-space: nowrap;
+  }
+  .intro .actions .secondary svg {
+    display: none;
+  }
+  .screen svg {
+    display: none;
   }
   .tour-bar {
     gap: 12px;
@@ -1570,6 +1591,7 @@ main section:not(#home) h2 {
   background: linear-gradient(100deg, #7c9eff, #b6afff 63%, #f5bba5);
 }
 .measure small {
+  max-width: none;
   margin-top: 14px;
   text-align: right;
   color: #b9c5df;
@@ -1767,8 +1789,8 @@ main section:not(#home) h2 {
     gap: 12px;
   }
   .tour-bar .icon {
-    height: 32px;
-    width: 32px;
+    height: 40px;
+    width: 40px;
   }
   .tour-bar .icon svg {
     width: 17px;
@@ -1869,7 +1891,7 @@ main section:not(#home) h2 {
     margin-bottom: 14px;
   }
   .tabs button {
-    padding: 10px 0;
+    padding: 11px 0;
     background: #27375899;
     border-radius: 7px;
     color: #d7e4fa;
@@ -1894,13 +1916,7 @@ main section:not(#home) h2 {
   .mobile-caption {
     width: 94%;
   }
-  .screen svg {
-    width: 30px;
-    height: 30px;
-    padding: 7px;
-    right: 8px;
-    bottom: 8px;
-  }
+
   #features {
     gap: 34px;
     padding-top: 36px;
@@ -1963,5 +1979,58 @@ main section:not(#home) h2 {
   }
   .tour-bar .full-shot svg {
     display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .intro .actions .primary svg {
+    display: none;
+  }
+  .actions .btn {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .end-bar {
+    gap: 12px;
+  }
+  .tour-bar .shot-meter {
+    display: none;
+  }
+  .tour-bar .full-shot {
+    margin-left: auto;
+  }
+}
+@media (max-width: 480px) {
+  .mobile-caption {
+    min-height: 4.65em;
+  }
+  .journal-header {
+    gap: 10px 14px;
+  }
+  .metadata {
+    row-gap: 6px;
+  }
+  .release-info {
+    padding-bottom: 28px;
+  }
+}
+@media (min-width: 621px) and (max-width: 860px) {
+  .hero-copy br {
+    display: none;
+  }
+  .hero-detail {
+    display: block;
+    max-width: 19em;
+    text-wrap: balance;
+    margin-inline: auto;
+  }
+  .intro {
+    padding-bottom: 146px;
+  }
+  .intro h1 {
+    width: min(45vw, 345px);
+  }
+  .hero-copy {
+    font-size: 17px;
   }
 }

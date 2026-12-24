@@ -1,3 +1,4 @@
+import { drawClouds, onCloudsReady } from "./clouds.js";
 // Paint a fixed lunar surface once. Coordinates are in lunar radii.
 function lunarSurface() {
   const disc = document.createElement("canvas");
@@ -82,7 +83,7 @@ export function createLandscape(canvas) {
   const rgb = (a, b, t) =>
     "rgb(" + a.map((v, i) => Math.round(mix(v, b[i], t))).join(",") + ")";
 
-  let w, h, stars, hills, clouds;
+  let w, h, stars, hills, compact;
   let time = 0;
   const moon = lunarSurface();
   // One feathered shaft, shared by all the moving rays.
@@ -130,6 +131,7 @@ export function createLandscape(canvas) {
   function landscape() {
     const box = canvas.getBoundingClientRect();
     if (!box.width || !box.height) return;
+    compact = clamp((960 - box.width) / 210);
     const scale = Math.min(
       devicePixelRatio,
       2048 / box.width,
@@ -146,33 +148,6 @@ export function createLandscape(canvas) {
       rand(),
       rand(),
     ]);
-    clouds = [
-      [-0.06, 0.27, 0.16],
-      [0.05, 0.34, 0.1],
-      [0.12, 0.43, 0.12],
-      [-0.04, 0.4, 0.16],
-      [0.71, 0.43, 0.06],
-      [0.823, 0.35, 0.18],
-      [0.89, 0.24, 0.13],
-      [0.91, 0.43, 0.13],
-      [0.75, 0.475, 0.07],
-      [0.19, 0.52, 0.09],
-      [0.27, 0.56, 0.065],
-      [0.59, 0.56, 0.12],
-    ].map(([x, y, len]) => {
-      const width = Math.min(w * len, h * 0.58);
-      const depth = width * 0.027;
-      const tiles = [];
-      for (let i = 0; i < 9; i++) {
-        tiles.push([
-          i * 0.098 * width,
-          -Math.floor(rand() * 3) * depth * 0.65,
-          (0.1 + rand() * 0.19) * width,
-          depth * (0.6 + rand()),
-        ]);
-      }
-      return { x: x * w, y: y * h, tiles };
-    });
     // Cache the expensive block geometry and atmospheric scattering at resize.
     // The sky loop only composites the finished lighting passes.
     const profiles = [
@@ -421,9 +396,23 @@ export function createLandscape(canvas) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
     const narrow = clamp((1.32 - w / h) * 1.7);
+    // On portrait screens, let the rising sun travel to the edge of the
+    // valley before it crosses the height of the buttons.
+    const rise = clamp(-elevation);
     const x =
-      w * (mix(0.819, 0.875, narrow) + elevation * mix(0.05, -0.064, narrow));
-    const y = h * (mix(0.503, 0.655, narrow) + elevation * 0.34);
+      w *
+      mix(
+        0.819 + elevation * 0.05 + compact * (0.048 + rise * 0.076),
+        0.86 + rise * 0.44,
+        narrow,
+      );
+    const y =
+      h *
+      mix(
+        0.503 + elevation * 0.34,
+        0.665 + elevation * (elevation > 0 ? 0.34 : 0.12 + rise * 0.18),
+        narrow,
+      );
     function halo(cx, cy, r, inner, outer) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
       g.addColorStop(0, inner);
@@ -505,9 +494,10 @@ export function createLandscape(canvas) {
       ctx.globalAlpha = 1;
     }
     if (night > 0) {
-      const mx = w * (0.205 + 0.064 * Math.cos(angle));
+      const mx =
+        w * (0.205 + 0.064 * Math.cos(angle) - compact * (1 - narrow) * 0.056);
       const my =
-        h * mix(0.62 - 0.4 * elevation, 0.24 - 0.05 * elevation, narrow);
+        h * mix(0.62 - 0.4 * elevation, 0.19 - 0.015 * elevation, narrow);
       const radius = Math.min(w * 0.046, h * 0.042);
       ctx.save();
       ctx.globalAlpha = night;
@@ -516,23 +506,7 @@ export function createLandscape(canvas) {
       ctx.drawImage(moon, mx - radius, my - radius, 2 * radius, 2 * radius);
       ctx.restore();
     }
-    for (const cloud of clouds) {
-      const warmth = clamp(
-        1 - Math.hypot((cloud.x - x) / w, (cloud.y - y) / h) * 2,
-      );
-      const light = shade([204, 233, 252], [255, 163, 111], [89, 104, 138]);
-      const body = shade([129, 172, 206], [144, 95, 97], [32, 42, 67]);
-      ctx.globalAlpha = 0.21 + 0.56 * warmth;
-      for (const [dx, dy, cw, ch] of cloud.tiles) {
-        const left = cloud.x + dx + Math.sin(angle * 2) * w * 0.04;
-        const top = cloud.y + dy;
-        ctx.fillStyle = light;
-        ctx.fillRect(left, top + ch * 0.65, cw, ch * 0.36 + 1);
-        ctx.fillStyle = body;
-        ctx.fillRect(left, top, cw - 1, ch * 0.8);
-      }
-    }
-    ctx.globalAlpha = 1;
+    drawClouds(ctx, w, h, angle, day, night);
     ctx.drawImage(hills[0], 0, 0);
     const cool = night + day * 0.86;
     if (cool > 0) {
@@ -544,6 +518,9 @@ export function createLandscape(canvas) {
     sunlight(x, y, angle, dusk * clamp(1 - elevation * 3.6));
   }
 
+  onCloudsReady(() => {
+    if (hills) paint();
+  });
   let resizeFrame;
   new ResizeObserver(() => {
     cancelAnimationFrame(resizeFrame);

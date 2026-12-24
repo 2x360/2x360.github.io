@@ -1,3 +1,4 @@
+import { drawClouds, onCloudsReady } from "./clouds.js";
 // Fixed seeds keep the scenery stable through resizes and tab changes.
 function random(seed) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -235,12 +236,7 @@ export function lake(canvas) {
       rand() < 0.76 ? "#edf9ff70" : "#fffce5ce",
     );
   }
-  for (let i = 0; i < 28; i++) {
-    const x = rand() * w,
-      y = h * (0.4 + 0.22 * rand());
-    box(x, y, 6 + rand() * 44, 2, "#ffc39533");
-    box(x + 5, y - 1, rand() * 34, 1, "#ffdbab25");
-  }
+  drawClouds(ctx, w, h, 0, 0, 0, true);
   function fir(x, y, s, c) {
     box(x, y - s * 11, s, s * 12, c);
     for (let j = 0; j < 4; j++) {
@@ -355,4 +351,6 @@ function sizeScene(canvas, render, density) {
 }
 document.querySelectorAll(".illustration").forEach(illustrate);
 sizeScene(document.querySelector("#curtain"), aurora, 1);
-sizeScene(document.querySelector("#shore"), lake, 0.5);
+const shore = document.querySelector("#shore");
+sizeScene(shore, lake, 0.5);
+onCloudsReady(() => lake(shore));
