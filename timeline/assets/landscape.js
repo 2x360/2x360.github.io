@@ -85,6 +85,47 @@ export function createLandscape(canvas) {
   let w, h, stars, hills, clouds;
   let time = 0;
   const moon = lunarSurface();
+  // One feathered shaft, shared by all the moving rays.
+  const beam = document.createElement("canvas");
+  beam.width = 128;
+  beam.height = 384;
+  const b = beam.getContext("2d");
+  const fade = b.createLinearGradient(0, 0, 0, beam.height);
+  fade.addColorStop(0, "#fff7c000");
+  fade.addColorStop(0.17, "#ffebacde");
+  fade.addColorStop(0.4, "#ffd595ab");
+  fade.addColorStop(0.78, "#ffb4722e");
+  fade.addColorStop(1, "#ffae6500");
+  b.fillStyle = fade;
+  b.filter = "blur(10px)";
+  b.beginPath();
+  b.moveTo(59, 0);
+  b.lineTo(69, 0);
+  b.lineTo(104, 384);
+  b.lineTo(24, 384);
+  b.fill();
+
+  function sunlight(x, y, angle, strength) {
+    if (strength <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = "screen";
+    const drift = 0.085 * Math.sin(6 * angle);
+    for (let i = 0; i < 16; i++) {
+      const phase = i * 2.39996;
+      const sway = Math.sin((7 + (i % 4)) * angle + phase);
+      const pulse = 0.5 + 0.5 * Math.cos((9 + (i % 5)) * angle + phase);
+      const width =
+        h * (0.035 + 0.028 * (1 + Math.cos(phase))) * (0.8 + 0.4 * pulse);
+      const length = h * (0.52 + 0.1 * Math.sin(phase) + 0.05 * sway);
+      ctx.save();
+      ctx.rotate(-0.57 + i * 0.103 + drift + 0.045 * sway);
+      ctx.globalAlpha = strength * (0.04 + 0.225 * pulse * pulse);
+      ctx.drawImage(beam, -width / 2, 0, width, length);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 
   function landscape() {
     const box = canvas.getBoundingClientRect();
@@ -346,20 +387,6 @@ export function createLandscape(canvas) {
         glow.addColorStop(1, "#ff816000");
         g.fillStyle = glow;
         g.fillRect(0, 0, w, h);
-        const light = g.createLinearGradient(0, sy, 0, h);
-        light.addColorStop(0, "#ffd58d42");
-        light.addColorStop(1, "#ffac6200");
-        g.filter = "blur(" + Math.max(1, unit * 0.006) + "px)";
-        g.fillStyle = light;
-        for (let k = 0; k < 18; k++) {
-          const dx = (rand() - 0.67) * h;
-          g.globalAlpha = 0.15 + rand() * 0.57;
-          g.beginPath();
-          g.moveTo(sx, sy);
-          g.lineTo(sx + dx, h);
-          g.lineTo(sx + dx + rand() * 0.075 * h, h);
-          g.fill();
-        }
       }
       return buffer;
     }
@@ -396,7 +423,7 @@ export function createLandscape(canvas) {
     const narrow = clamp((1.32 - w / h) * 1.7);
     const x =
       w * (mix(0.819, 0.875, narrow) + elevation * mix(0.05, -0.064, narrow));
-    const y = h * (mix(0.513, 0.655, narrow) + elevation * 0.34);
+    const y = h * (mix(0.503, 0.655, narrow) + elevation * 0.34);
     function halo(cx, cy, r, inner, outer) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
       g.addColorStop(0, inner);
@@ -446,7 +473,7 @@ export function createLandscape(canvas) {
     if (elevation < 0.4) {
       // The solar limb sits a quarter of the way into the gradient.
       // Keep its center fractional so slow movement never snaps to a pixel.
-      const radius = Math.min(w * 0.03, h * 0.028);
+      const radius = Math.min(w * 0.045, h * 0.042);
       const reach = radius * 4;
       const sun = ctx.createRadialGradient(x, y, 0, x, y, reach);
       sun.addColorStop(0, "#fffff9");
@@ -500,6 +527,8 @@ export function createLandscape(canvas) {
       ctx.drawImage(hills[1], 0, 0);
       ctx.globalAlpha = 1;
     }
+    // Let shafts pass through the fog and fade as the sun drops behind the ridge.
+    sunlight(x, y, angle, dusk * clamp(1 - elevation * 3.6));
   }
 
   let resizeFrame;
