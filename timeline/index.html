@@ -28,8 +28,9 @@
     <meta name="twitter:image:alt" content="Screenshot of Timeline’s in-game replay editor">
     <link rel="icon" href="./assets/icon-4Y_C9dch.png" />
     <script type="module" crossorigin src="./assets/site.js?v=2"></script>
-    <link rel="stylesheet" crossorigin href="./assets/site.css?v=2">
-    <script type="module" src="./assets/sky.js?v=5"></script>
+    <link rel="stylesheet" crossorigin href="./assets/site.css?v=3">
+    <script type="module" src="./assets/scenes.js"></script>
+    <script type="module" src="./assets/sky.js?v=6"></script>
   </head>
   <body>
     <main>
@@ -85,6 +86,7 @@
       </section>
 
       <section id="showcase" class="tour wrap" aria-labelledby="tour-title">
+        <canvas id="curtain" aria-hidden="true"></canvas>
         <div class="tour-intro">
           <h2 id="tour-title">Take a look inside</h2>
           <p class="lede">Hit <kbd>F7</kbd> to pull up your clips. Fly around freely, lock onto another player, or build out a smooth camera path with keyframes.</p>
@@ -113,9 +115,9 @@
         </div>
       </section>
       <section id="features" class="wrap" aria-label="Recording and export features">
-        <article><i data-lucide="gauge"></i><h3>Won’t tank your FPS</h3><p>Instead of recording video in the background, Timeline just logs what happens in your world. Your PC only does the heavy lifting when you actually export.</p></article>
-        <article><i data-lucide="video"></i><h3>Fix the shot afterward</h3><p>Forgot to hide your HUD? Want a wider FOV or shaders for the montage? You can tweak all of that after the game is over.</p></article>
-        <article><i data-lucide="monitor"></i><h3>Play low, render high</h3><p>Play at 720p and 30 FPS to keep things smooth, then render that exact same clip out at 4K and 60 FPS later.</p></article>
+        <article><canvas class="illustration" width="144" height="72" aria-hidden="true"></canvas><h3>Won’t tank your FPS</h3><p>Instead of recording video in the background, Timeline just logs what happens in your world. Your PC only does the heavy lifting when you actually export.</p></article>
+        <article><canvas class="illustration" width="144" height="72" aria-hidden="true"></canvas><h3>Fix the shot afterward</h3><p>Forgot to hide your HUD? Want a wider FOV or shaders for the montage? You can tweak all of that after the game is over.</p></article>
+        <article><canvas class="illustration" width="144" height="72" aria-hidden="true"></canvas><h3>Play low, render high</h3><p>Play at 720p and 30 FPS to keep things smooth, then render that exact same clip out at 4K and 60 FPS later.</p></article>
       </section>
 
       <section class="storage" aria-labelledby="size-title">
@@ -132,11 +134,11 @@
             <div class="bar-title">
               <span>Timeline replay</span><b>206 KB</b>
             </div>
-            <div class="size-track"><span class="tiny"></span></div>
+            <div class="size-track" aria-hidden="true"><span class="tiny"></span></div>
             <div class="bar-title">
               <span>Raw video (est.)*</span><b>67 MB</b>
             </div>
-            <div class="size-track"><span class="large"></span></div>
+            <div class="size-track" aria-hidden="true"><span class="large"></span></div>
             <small>*1080p at 40 Mbps</small>
           </div>
         </div>
@@ -177,6 +179,7 @@
         </article>
       </section>
       <section id="installation" class="start" aria-labelledby="start-title">
+        <canvas id="shore" aria-hidden="true"></canvas>
         <div class="wrap getting-started">
           <div class="start-copy">
             <h2 id="start-title">Get started</h2>

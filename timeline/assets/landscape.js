@@ -449,9 +449,22 @@ export function createLandscape(canvas) {
     ctx.restore();
     ctx.fillStyle = "#fffbec";
     for (const [sx, sy, alpha, r] of stars) {
-      ctx.globalAlpha = (1 - day) * alpha * clamp(1.3 - (sy / h) * 2 + night);
+      // Stable phases and whole cycles keep the twinkle seamless at the loop.
+      const twinkle =
+        night *
+        (0.16 * Math.sin(angle * (16 + Math.floor(r * 18)) + sx) +
+          0.07 * Math.sin(angle * 41 + sy));
+      ctx.globalAlpha =
+        clamp(alpha * (1 + twinkle)) *
+        (1 - day) *
+        clamp(1.3 - (sy / h) * 2 + night);
       const s = Math.max(1, Math.round(((0.5 + r ** 5 * 1.7) * h) / 760));
       ctx.fillRect(Math.floor(sx), Math.floor(sy), s, s);
+      if (night > 0 && alpha > 0.78 && r > 0.55) {
+        ctx.globalAlpha *= night * (0.25 + twinkle);
+        halo(sx + s / 2, sy + s / 2, s * 3.5, "#c5defec0", "#97c2ff00");
+        ctx.fillStyle = "#fffbec";
+      }
     }
     ctx.globalAlpha = 1;
     // Two falloff distances blend a close bloom into a wider atmospheric glow.
@@ -495,7 +508,7 @@ export function createLandscape(canvas) {
       const mx = w * (0.205 + 0.064 * Math.cos(angle));
       const my =
         h * mix(0.62 - 0.4 * elevation, 0.24 - 0.05 * elevation, narrow);
-      const radius = Math.min(w * 0.033, h * 0.03);
+      const radius = Math.min(w * 0.046, h * 0.042);
       ctx.save();
       ctx.globalAlpha = night;
       glow(mx, my, radius, "159,195,255", 0.44);

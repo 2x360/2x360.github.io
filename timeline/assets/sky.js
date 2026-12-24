@@ -1,4 +1,4 @@
-import { createLandscape } from "./landscape.js?v=5";
+import { createLandscape } from "./landscape.js?v=6";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const sky = document.querySelector(".sky");
@@ -46,7 +46,7 @@ const reveal = new IntersectionObserver(
   { rootMargin: "0px 0px 0px 0px" },
 );
 for (const group of [
-  ".tour-intro, .tour-frame",
+  ".tour-intro h2, .lede, .tabs, .tour-frame",
   "#features article",
   ".storage-layout > div",
   ".journal-header, .entry",
