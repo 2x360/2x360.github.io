@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101010">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https://files.catbox.moe https://litter.catbox.moe; connect-src 'self' https://files.catbox.moe https://litter.catbox.moe; object-src 'none'; base-uri 'none'">
+  <title>Shared clip · Timeline</title>
+  <link rel="icon" href="../assets/icon-4Y_C9dch.png">
+  <link rel="stylesheet" href="player.css">
+  <script type="module" src="player.js"></script>
+</head>
+<body>
+<header>
+  <a href="../"><img src="../assets/welcome-4-CiwwWFY2.png" alt="Timeline" width="128"></a>
+  <a href="../#installation">Get Timeline ↗</a>
+</header>
+<main>
+  <section class="stage">
+    <video controls playsinline hidden preload="metadata" aria-label="Shared Minecraft clip"></video>
+    <div id="message">
+      <img src="../assets/icon-4Y_C9dch.png" width="56" alt="">
+      <h1>Open a Timeline link</h1>
+      <p>Use the full link copied from the Share screen in Minecraft.</p>
+    </div>
+  </section>
+  <section id="details" hidden>
+    <div class="info">
+      <div>
+        <h2>Minecraft clip</h2>
+        <span id="format"></span><span id="expiry"></span>
+      </div>
+      <nav>
+        <button id="share" hidden>Share</button>
+        <button id="copy">Copy link</button>
+        <button id="download"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download</button>
+      </nav>
+    </div>
+    <div class="foot">
+      <span id="notice" role="status"></span>
+      <a id="original" target="_blank" rel="noopener noreferrer">Open original ↗</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
