@@ -5,44 +5,99 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#0c0e10">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https://files.catbox.moe https://litter.catbox.moe; connect-src 'self' https://files.catbox.moe https://litter.catbox.moe; object-src 'none'; base-uri 'none'">
   <title>Shared clip · Timeline</title>
   <link rel="icon" href="../assets/icon-4Y_C9dch.png">
-  <link rel="stylesheet" href="player.css">
-  <script type="module" src="player.js"></script>
+  <link rel="stylesheet" href="../assets/index-CJfsAuuj.css">
+  <link rel="stylesheet" href="player.css?v=2">
+  <script type="module" src="player.js?v=2"></script>
 </head>
 <body>
-<header>
-  <a href="../"><img src="../assets/welcome-4-CiwwWFY2.png" alt="Timeline" width="128"></a>
-  <a href="../#installation">Get Timeline ↗</a>
+<header class="wrap">
+  <a href="../#home" class="brand"
+    ><img src="../assets/welcome-4-CiwwWFY2.png" alt="Timeline home"
+  /></a>
+  <nav id="links" aria-label="Main">
+    <a href="../#features">Features</a>
+    <a href="../#showcase">Showcase</a>
+    <a href="../#changelog">Changelog</a>
+    <a href="../#installation">Installation</a>
+    <a class="nav-github" href="https://github.com/2x360/Timeline-releases">GitHub</a>
+  </nav>
+  <div class="tools">
+    <a
+      href="https://github.com/2x360/Timeline-releases"
+      class="github icon"
+      aria-label="Timeline on GitHub"
+      title="GitHub"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.11.8-.25.8-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.3-.51-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.78.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16l-.01 3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </svg>
+    </a>
+    <a class="btn small" href="../#installation" aria-label="Download Timeline">
+      <i data-icon="download"></i>Download
+    </a>
+    <button
+      id="menu"
+      class="icon"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+      aria-controls="links"
+    >
+      <i data-icon="menu"></i>
+    </button>
+  </div>
 </header>
-<main>
-  <section class="stage">
-    <video controls playsinline hidden preload="metadata" aria-label="Shared Minecraft clip"></video>
-    <div id="message">
-      <img src="../assets/icon-4Y_C9dch.png" width="56" alt="">
+<main class="cinema wrap">
+  <div id="player" role="region" aria-label="Clip player">
+    <video playsinline hidden preload="metadata" aria-label="Shared Minecraft clip"></video>
+    <div id="message" role="status">
+      <i data-icon="film"></i>
       <h1>Open a Timeline link</h1>
       <p>Use the full link copied from the Share screen in Minecraft.</p>
     </div>
-  </section>
-  <section id="details" hidden>
-    <div class="info">
-      <div>
-        <h2>Minecraft clip</h2>
-        <span id="format"></span><span id="expiry"></span>
+    <div id="playback" hidden>
+      <span id="spinner" role="status" aria-label="Loading clip"></span>
+      <button id="center" aria-label="Play clip" hidden><i data-icon="play"></i></button>
+      <div id="deck">
+        <div id="scrub">
+          <div id="graduations"></div>
+          <div id="needle"></div>
+          <output id="stamp" for="seek" hidden></output>
+          <input type="range" id="seek" aria-label="Seek" min="0" max="0" value="0" step="any">
+        </div>
+        <div class="bar">
+          <button id="play" aria-label="Play"><i data-icon="play"></i></button>
+          <button id="mute" aria-label="Mute"><i data-icon="sound"></i></button>
+          <input type="range" id="volume" aria-label="Volume" min="0" max="1" step=".01" value="1">
+          <span id="counter"><span id="elapsed">0:00</span> / <span id="duration">0:00</span></span>
+          <div class="speed-picker">
+            <button id="speed" aria-label="Playback speed" aria-expanded="false" aria-controls="rates">1×</button>
+            <div id="rates" role="group" aria-label="Playback speed" hidden></div>
+          </div>
+          <button id="pip" aria-label="Picture in picture" hidden><i data-icon="pip"></i></button>
+          <button id="expand" aria-label="Fullscreen" hidden><i data-icon="expand"></i></button>
+        </div>
       </div>
-      <nav>
-        <button id="share" hidden>Share</button>
-        <button id="copy">Copy link</button>
-        <button id="download"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download</button>
-      </nav>
     </div>
-    <div class="foot">
-      <span id="notice" role="status"></span>
-      <a id="original" target="_blank" rel="noopener noreferrer">Open original ↗</a>
+  </div>
+  <div id="details" hidden>
+    <div class="clip-heading">
+      <h2>Minecraft clip</h2>
+      <div class="clip-meta"><span id="format"></span><span id="expiry"></span></div>
     </div>
-  </section>
+    <div class="clip-actions">
+      <a id="original" class="icon" aria-label="Open original" title="Open original" target="_blank" rel="noopener noreferrer"><i data-icon="external"></i></a>
+      <button class="icon" id="share" aria-label="Share" title="Share" hidden><i data-icon="share"></i></button>
+      <button class="btn" id="copy"><i data-icon="link"></i>Copy link</button>
+      <button class="btn primary" id="download"><i data-icon="download"></i>Download</button>
+    </div>
+    <span id="notice" role="status"></span>
+  </div>
 </main>
 </body>
 </html>

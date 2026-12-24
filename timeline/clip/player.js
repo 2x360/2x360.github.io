@@ -1,5 +1,7 @@
 import { parseClip } from './links.js';
 
+import { controls } from './controls.js?v=2';
+
 const $ = selector => document.querySelector(selector);
 const video = $('video');
 const token = location.hash.slice(1);
@@ -8,6 +10,7 @@ window.addEventListener('hashchange', () => location.reload());
 
 function message(title, body) {
   video.hidden = true;
+  $('#playback').hidden = true;
   $('#message').hidden = false;
   $('h1').textContent = title;
   $('p').textContent = body;
@@ -36,10 +39,11 @@ if (clip) {
       message('This clip has expired', 'Ask the sender for a new link.');
     else message('Clip unavailable', 'The file may have been removed, or the host may be blocked on your network. Try opening the original.');
   };
+  const notice = text => { $('#notice').textContent = text; };
+  controls(video, notice);
   video.src = clip.url;
   expiry();
   if (clip.expires) setInterval(expiry, 30000);
-  const notice = text => { $('#notice').textContent = text; };
   $('#copy').onclick = async () => {
     try { await navigator.clipboard.writeText(location.href); notice('Link copied'); }
     catch { notice('Copy the address from your browser.'); }
