@@ -515,7 +515,7 @@ body {
 #share {
   order: 1;
 }
-#download {
+#clip-download {
   order: 4;
 }
 #copy {
@@ -579,7 +579,7 @@ body {
   .clip-actions .icon {
     width: 38px;
   }
-  #download {
+  #clip-download {
     order: 1;
   }
   #copy {
@@ -627,4 +627,39 @@ body {
   .clip-actions .icon {
     width: 100%;
   }
+}
+
+#clip-title {
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+#clip-title:not([hidden]) + #uploader h2 {
+  font-size: 18px;
+}
+.link-tools {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+}
+.timestamp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.timestamp input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #ffd27b;
+}
+.timestamp output {
+  color: #ffd27b;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 840px) {
+  .link-tools, .clip-actions { width: 100%; }
+  .link-tools { justify-items: start; }
 }

@@ -11,14 +11,26 @@ window.addEventListener('hashchange', () => location.reload());
 
 // Keep rich previews when someone copies a link again from the player.
 // Only the site owner can set the Worker origin. Never trust a host in a shared URL.
-let shareUrl = location.href;
+const fields = new URLSearchParams(attribution);
+const startLink = $('#start-link');
+const start = Number(fields.get('t'));
+const staticPlayer = location.href.split('#')[0] + '#' + token;
+let base = staticPlayer;
+function shareUrl() {
+  const params = new URLSearchParams(fields);
+  params.delete('t');
+  if (startLink.checked && video.currentTime > 0 && !video.ended)
+    params.set('t', video.currentTime.toFixed(3));
+  const target = params.has('t') || params.has('title') ? staticPlayer : base;
+  return target + (params.size ? '?' + params : '');
+}
 if (clip && attribution && new URLSearchParams(attribution).has('s')) {
   fetch('./worker.txt', {credentials: 'omit', redirect: 'error'})
     .then(response => response.ok ? response.text() : '')
     .then(value => {
       const origin = value.trim().replace(/\/$/, '');
       if (/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(origin))
-        shareUrl = origin + '/' + token + '?' + new URLSearchParams(attribution);
+        base = origin + '/' + token;
     }).catch(() => {});
 }
 
@@ -65,11 +77,28 @@ if (clip?.expires && clip.expires <= Date.now()) {
   message('This clip has expired', 'Ask the sender to upload the clip again and share a new link.');
 } else if (clip) {
   showUploader();
+  const title = fields.get('title')?.trim();
+  if (title && [...title].length <= 64) {
+    $('#generic-title').hidden = true;
+    $('#clip-title').textContent = title;
+    $('#clip-title').hidden = false;
+    document.title = title + ' · Timeline';
+    for (const key of ['[property="og:title"]', '[name="twitter:title"]'])
+      $(key).content = document.title;
+  }
+  video.addEventListener('timeupdate', () => {
+    const seconds = Math.floor(video.currentTime);
+    $('#link-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  });
   $('#message').hidden = true;
   $('#details').hidden = false;
   $('#original').href = clip.url;
   video.hidden = false;
   video.onloadedmetadata = () => {
+    if (start > 0 && start < video.duration) {
+      video.currentTime = start;
+      startLink.checked = true;
+    }
     $('#format').textContent = video.videoWidth + ' × ' + video.videoHeight + ' · ';
   };
   video.onerror = () => {
@@ -83,12 +112,12 @@ if (clip?.expires && clip.expires <= Date.now()) {
   expiry();
   if (clip.expires) setInterval(expiry, 30000);
   $('#copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(shareUrl); notice('Link copied'); }
+    try { await navigator.clipboard.writeText(shareUrl()); notice('Link copied'); }
     catch { notice('Copy the address from your browser.'); }
   };
   if (navigator.share) {
     $('#share').hidden = false;
-    $('#share').onclick = () => navigator.share({title: document.title, url: shareUrl})
+    $('#share').onclick = () => navigator.share({title: document.title, url: shareUrl()})
       .catch(e => { if (e.name !== 'AbortError') notice('Use Copy link instead.'); });
   }
 
@@ -97,7 +126,7 @@ if (clip?.expires && clip.expires <= Date.now()) {
     navigator.serviceWorker.register('./download.js', {type: 'module'}).catch(() => {});
     navigator.serviceWorker.addEventListener('message', () => notice('Use Open original and save the video from your browser.'));
   }
-  $('#download').onclick = async () => {
+  $('#clip-download').onclick = async () => {
     try {
       if (navigator.serviceWorker?.controller) {
         const a = document.createElement('a');

@@ -28,8 +28,8 @@
   <meta name="twitter:image:alt" content="Minecraft gameplay captured with Timeline">
   <link rel="icon" href="../assets/icon-4Y_C9dch.png">
   <link rel="stylesheet" href="../assets/site.css?v=4">
-  <link rel="stylesheet" href="player.css?v=4">
-  <script type="module" src="player.js?v=12"></script>
+  <link rel="stylesheet" href="player.css?v=5">
+  <script type="module" src="player.js?v=13"></script>
 </head>
 <body>
 <header class="wrap">
@@ -106,6 +106,7 @@
   </div>
   <div id="details" hidden>
     <div class="clip-heading">
+      <h2 id="clip-title" hidden></h2>
       <div id="uploader" hidden>
         <img width="42" height="42" alt="" referrerpolicy="no-referrer">
         <div><span>Uploaded by</span><h2></h2></div>
@@ -113,11 +114,14 @@
       <h2 id="generic-title">Minecraft clip</h2>
       <div class="clip-meta"><span id="format"></span><span id="expiry"></span></div>
     </div>
+    <div class="link-tools">
     <div class="clip-actions">
       <a id="original" class="icon" aria-label="Open original" title="Open original" target="_blank" rel="noopener noreferrer"><i data-icon="external"></i></a>
       <button class="icon" id="share" aria-label="Share" title="Share" hidden><i data-icon="share"></i></button>
       <button class="btn" id="copy"><i data-icon="link"></i>Copy link</button>
-      <button class="btn primary" id="download"><i data-icon="download"></i>Download clip</button>
+      <button class="btn primary" id="clip-download"><i data-icon="download"></i>Download clip</button>
+    </div>
+      <label class="timestamp"><input type="checkbox" id="start-link">Start link at <output id="link-time">0:00</output></label>
     </div>
     <span id="notice" role="status"></span>
   </div>
