@@ -218,8 +218,8 @@ function aurora(canvas, stars) {
 }
 
 // The install guide overlooks a lake at blue hour, with a cabin on the near bank.
-export function lake(canvas) {
-  const { ctx, box, wash, glow } = tools(canvas);
+export function lake(canvas, moving = false) {
+  let { ctx, box, wash, glow } = tools(canvas);
   const w = canvas.width,
     h = canvas.height;
   const rand = random(927);
@@ -287,7 +287,7 @@ export function lake(canvas) {
       y = horizon + rand() * (h - horizon);
     box(x, y, rand() * 11, 1, rand() < 0.48 ? "#38214233" : "#ed9ca529");
   }
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < (moving ? 0 : 64); i++) {
     const p = rand();
     box(
       cabinX + (rand() - 0.5) * (18 + p * 58) * scale,
@@ -329,6 +329,14 @@ export function lake(canvas) {
   for (let j = 0; j < 7; j++)
     box(9 + j * 0.9, -22 - j * 2, 3 + j * 0.3, 2, "#f3dee54a");
   ctx.restore();
+
+  // Keep the dark foreground separate so a ripple can never move a tree.
+  const foreground = moving ? document.createElement("canvas") : canvas;
+  if (moving) {
+    foreground.width = w;
+    foreground.height = h;
+    ({ ctx, box, wash } = tools(foreground));
+  }
   for (let x = 0; x < w; x++) {
     const u = x / w;
     const y =
@@ -347,6 +355,77 @@ export function lake(canvas) {
     h * 0.12,
     wash(h * 0.88, h * 0.12, ["#080e1b00", "#080e1b"]),
   );
+  if (!moving) return;
+  const view = canvas.getContext("2d");
+  const current = river(canvas, horizon, cabinX, scale);
+  view.drawImage(foreground, 0, 0);
+  return (time) => {
+    current(time);
+    view.drawImage(
+      foreground,
+      0,
+      horizon,
+      w,
+      h - horizon,
+      0,
+      horizon,
+      w,
+      h - horizon,
+    );
+  };
+}
+
+// Only the strip below the far bank changes. Reflect actual rows of the
+// distant shore, spreading the cabin light as ripples approach the viewer.
+function river(canvas, horizon, cabinX, scale) {
+  const w = canvas.width,
+    depth = canvas.height - horizon,
+    start = horizon + 8;
+  const ctx = canvas.getContext("2d");
+  const source = document.createElement("canvas");
+  source.width = w;
+  source.height = depth * 2;
+  source.getContext("2d").drawImage(canvas, 0, depth - horizon);
+  const rand = random(920);
+  const sparks = Array.from({ length: Math.round(56 * scale) }, () => {
+    const distance = rand() ** 1.6;
+    return {
+      y: Math.floor(distance * depth * 0.68),
+      x: cabinX + (rand() - 0.5) * (25 + 56 * distance) * scale,
+      length: (1 + rand() * 7) * scale,
+      phase: rand() * Math.PI * 2,
+      speed: 1.3 + rand() * 1.5,
+      alpha: (1 - distance) * (0.35 + 0.6 * rand()),
+    };
+  });
+  return (t) => {
+    ctx.save();
+    ctx.drawImage(source, 0, depth, w, depth, 0, horizon, w, depth);
+    for (let y = 0; y < depth - 8; y++) {
+      const p = y / depth;
+      const swell = Math.sin(y * 0.61 - t * 1.7);
+      const wind = Math.sin(y * 2.38 + t * 2.2 + 0.86 * swell);
+      const drift = (1.9 + 9 * p) * scale * (wind + 0.65 * swell);
+      const sy =
+        depth -
+        1 -
+        Math.max(0, Math.round(y * 0.94 + (swell + wind) * (1 + p * 3)));
+      ctx.globalAlpha = (0.68 - 0.5 * p) * (0.85 + 0.15 * wind);
+      ctx.drawImage(source, 0, sy, w, 1, drift, start + y, w, 1);
+    }
+    ctx.fillStyle = "#ffce82";
+    for (const s of sparks) {
+      const crest = 0.5 + 0.5 * Math.sin(s.phase + t * s.speed);
+      const x =
+        s.x +
+        scale *
+          (4 * Math.sin(t * 1.07 + s.y * 0.45) +
+            2 * Math.cos(t * 1.3 + s.phase));
+      ctx.globalAlpha = s.alpha * crest * crest;
+      ctx.fillRect(x, start + s.y, s.length * (0.45 + crest), 1);
+    }
+    ctx.restore();
+  };
 }
 
 function sizeScene(canvas, render, density) {
@@ -364,16 +443,37 @@ function sizeScene(canvas, render, density) {
   observer.observe(canvas);
 }
 document.querySelectorAll(".illustration").forEach(illustrate);
+
+// One replay-sized block versus 325. Use the blocks themselves to build
+// a tiny version of the valley, with the sun at the right-hand ridge.
+function storageValley(canvas) {
+  const { box } = tools(canvas);
+  const rand = random(827);
+  const sky = ["#658ce0", "#9faced", "#ecabb5", "#ffba81", "#ffd088"];
+  const dusk = ["#a599d2", "#d595ae", "#f9ad87", "#ffcd83", "#ffdc9e"];
+  for (let x = 0; x < 65; x++) {
+    const distance = Math.abs(x - 51);
+    const ridge = Math.round(
+      1.2 +
+        2.9 * Math.sin(x * 0.044) +
+        0.58 * Math.sin(x * 0.45) +
+        0.5 * rand(),
+    );
+    for (let y = 0; y < 5; y++) {
+      let color = (distance < 10 - y ? dusk : sky)[y];
+      if (y >= ridge) color = y === ridge ? "#878bd2" : "#5675b8";
+      if (x === 51 && y === 2) color = "#fff5c3";
+      box(x, y, 1, 1, color);
+    }
+  }
+}
+storageValley(document.querySelector(".size-track .large"));
 // Cache the light filaments once. Shifting narrow strips lets the folds
 // travel independently while the background stars stay fixed.
 function movingLights(canvas) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const ribbons = document.createElement("canvas");
   const stars = document.createElement("canvas");
-  let visible = false,
-    clock = 0,
-    last,
-    request;
+  let clock = 0;
   const ctx = canvas.getContext("2d");
 
   function draw() {
@@ -406,11 +506,36 @@ function movingLights(canvas) {
     }
     ctx.globalAlpha = 1;
   }
+  sizeScene(
+    canvas,
+    () => {
+      const w = canvas.width,
+        h = canvas.height;
+      ribbons.width = stars.width = w;
+      ribbons.height = stars.height = h;
+      aurora(ribbons, stars);
+      draw();
+    },
+    0.72,
+  );
+  animateScene(canvas, (time) => {
+    clock = time;
+    draw();
+  });
+}
+
+// Share motion and visibility rules across both illustrated sections.
+function animateScene(canvas, draw) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false,
+    clock = 0,
+    last,
+    request;
   function tick(now) {
     if (now - last >= 1000 / 24 - 1) {
       clock += Math.min(now - last, 100);
       last = now;
-      draw();
+      draw(clock);
     }
     request = requestAnimationFrame(tick);
   }
@@ -426,18 +551,6 @@ function movingLights(canvas) {
     last = performance.now();
     request = requestAnimationFrame(tick);
   }
-  sizeScene(
-    canvas,
-    () => {
-      const w = canvas.width,
-        h = canvas.height;
-      ribbons.width = stars.width = w;
-      ribbons.height = stars.height = h;
-      aurora(ribbons, stars);
-      draw();
-    },
-    0.72,
-  );
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
@@ -452,8 +565,14 @@ function movingLights(canvas) {
 }
 movingLights(document.querySelector("#curtain"));
 const shore = document.querySelector("#shore");
-sizeScene(shore, lake, 0.5);
-onCloudsReady(() => lake(shore));
+let flow;
+function paintShore() {
+  flow = lake(shore, true);
+  flow(0);
+}
+sizeScene(shore, paintShore, 0.5);
+onCloudsReady(paintShore);
+animateScene(shore, (time) => flow?.(time / 1000));
 
 // Mirror the lake at the top of the download panel. Only draw while the dialog is open.
 const downloads = document.querySelector("#download");

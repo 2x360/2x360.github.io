@@ -324,22 +324,19 @@ body:has(dialog[open]) .durations > span {
 }
 @keyframes swap-duration {
   0%,
-  28%,
+  30%,
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
   33.33%,
   60% {
     opacity: 0;
-    transform: translateY(-0.55em);
-    filter: blur(5px);
+    transform: translateY(-0.8em);
   }
-  95% {
+  96.667% {
     opacity: 0;
-    transform: translateY(0.55em);
-    filter: blur(5px);
+    transform: translateY(0.8em);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -550,7 +547,7 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-.notes summary:after {
+summary:after {
   content: "";
   flex: none;
   width: 16px;
@@ -559,18 +556,18 @@ summary::-webkit-details-marker {
   background:
     linear-gradient(currentColor, currentColor) center/100% 1.6px no-repeat,
     linear-gradient(currentColor, currentColor) center/1.6px 100% no-repeat;
-}
-summary svg,
-.notes summary:after {
   color: #bec5cc;
-  transition: rotate 0.25s;
+  transition:
+    background-size 0.23s,
+    color 0.2s;
 }
 summary:hover {
   color: var(--accent);
 }
-details[open] summary svg,
-.notes details[open] summary:after {
-  rotate: 45deg;
+details[open] summary:after {
+  background-size:
+    100% 1.6px,
+    1.6px 0;
 }
 details[open] > :is(ol, p, ul) {
   animation: detail-in 0.35s var(--ease);
@@ -655,6 +652,7 @@ details[open] > :is(ol, p, ul) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .durations {
+    overflow: clip;
     grid-template-columns: 100%;
     animation: phrase-width 15s ease-in-out infinite;
   }
@@ -667,16 +665,16 @@ details[open] > :is(ol, p, ul) {
   }
   @keyframes phrase-width {
     0%,
-    28%,
+    30%,
     100% {
       width: var(--label-0);
     }
     33.333%,
-    61.333% {
+    63.333% {
       width: var(--label-1);
     }
     66.667%,
-    94.667% {
+    96.667% {
       width: var(--label-2);
     }
   }
@@ -1143,8 +1141,11 @@ dialog h2 {
     }
   }
   @keyframes measure {
+    to {
+      clip-path: inset(0);
+    }
     from {
-      scale: 0 1;
+      clip-path: inset(0 100% 0 0);
     }
   }
   .intro > *,
@@ -1159,8 +1160,7 @@ dialog h2 {
   .intro .actions {
     --delay: 135ms;
   }
-  .measure.revealed .size-track span {
-    transform-origin: left;
+  .measure.revealed .large {
     animation: measure 0.8s 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   .tabs button:active strong {
@@ -1313,26 +1313,19 @@ main section:not(#home) h2 {
   text-wrap: balance;
   margin-top: 22px;
   min-height: 1.6em;
+  max-width: 100%;
 }
 #features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1130px;
   gap: clamp(24px, 4vw, 62px);
   padding-block: calc(var(--pad) * 0.85) var(--pad);
   text-align: center;
 }
-#features article {
-  --hue: #ffca80;
-}
-#features article:nth-child(2) {
-  --hue: #a3e7cb;
-}
-#features article:nth-child(3) {
-  --hue: #cbb5ff;
-}
 .illustration {
   display: block;
-  width: min(100%, 288px);
+  width: min(100%, 252px);
   height: auto;
   margin: 0 auto 22px;
   image-rendering: pixelated;
@@ -1345,7 +1338,7 @@ main section:not(#home) h2 {
   filter: brightness(1.14);
 }
 #features h3 {
-  color: var(--hue);
+  color: #faf7f2;
   font-size: clamp(21px, 1.87vw, 27px);
   letter-spacing: -0.04em;
   font-weight: 600;
@@ -1360,12 +1353,15 @@ main section:not(#home) h2 {
 
 /* Each lit block represents approximately 206 KB. */
 .storage {
-  background:
-    radial-gradient(ellipse at 5% 140%, #713e546b, transparent 68%),
-    radial-gradient(ellipse at 95% -20%, #2e53994a, transparent 66%), #151c32;
-  border-block: 1px solid var(--rule);
+  background: radial-gradient(
+    ellipse 60% 46% at 72% 52%,
+    #1e325d48,
+    transparent
+  );
 }
 .storage-layout {
+  max-width: 1130px;
+  border-block: 1px solid var(--rule);
   padding-block: calc(var(--pad) * 0.85);
   grid-template-columns: 39% 52%;
 }
@@ -1391,14 +1387,14 @@ main section:not(#home) h2 {
   letter-spacing: -0.045em;
   font-weight: 590;
   line-height: 1;
-  color: #b7caff;
+  color: #cedcff;
 }
 .bar-title:first-child b {
   color: var(--accent);
 }
 .size-track {
   --step: calc(100cqw / 65);
-  --gap: clamp(1px, 0.34cqw, 3px);
+  --gap: clamp(1px, 0.305cqw, 2px);
   height: var(--step);
   mask-image:
     linear-gradient(90deg, black calc(100% - var(--gap)), transparent 0),
@@ -1407,7 +1403,7 @@ main section:not(#home) h2 {
   mask-composite: intersect;
   background: #ffffff12;
 }
-.size-track span {
+.size-track > * {
   display: block;
   height: 100%;
 }
@@ -1422,7 +1418,9 @@ main section:not(#home) h2 {
   height: calc(5 * var(--step));
 }
 .large {
-  background: linear-gradient(100deg, #7c9eff, #b6afff 63%, #f5bba5);
+  width: 100%;
+  image-rendering: pixelated;
+  background: #aabbeb;
 }
 .measure small {
   max-width: none;
@@ -1527,6 +1525,7 @@ main section:not(#home) h2 {
 }
 
 .start {
+  scroll-margin-top: 28px;
   position: relative;
   isolation: isolate;
   background: linear-gradient(#0b111f, #101c32);
@@ -1546,7 +1545,7 @@ main section:not(#home) h2 {
   padding-top: 30px;
 }
 .start-copy .btn {
-  background: linear-gradient(#ffe2a1, #ffbc6a);
+  background: #ffd18a;
   box-shadow:
     0 1px 0 #fff7 inset,
     0 5px 35px #ffaf5024;
@@ -1567,7 +1566,7 @@ main section:not(#home) h2 {
   border-top: 0;
 }
 .guide details[open] summary,
-.guide details[open] summary svg {
+.guide details[open] summary:after {
   color: #ffd495;
 }
 .guide .quiet-link {
@@ -1644,6 +1643,7 @@ main section:not(#home) h2 {
   }
   .journal-header {
     margin-bottom: 24px;
+    align-items: center;
   }
   .release-info {
     position: relative;
@@ -1669,7 +1669,7 @@ main section:not(#home) h2 {
     height: 40px;
   }
   .getting-started {
-    padding: 0 0 245px;
+    padding: 32px 0 245px;
   }
   .start-copy {
     padding: 0 0 10px;
@@ -1695,53 +1695,74 @@ main section:not(#home) h2 {
     text-wrap: pretty;
   }
   .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-    margin-bottom: 14px;
+    margin: 0 0 15px;
+    width: 100%;
   }
   .tabs button {
-    padding: 11px 0;
-    background: #27375899;
-    border-radius: 7px;
-    color: #d7e4fa;
+    flex: 1 0 auto;
+    position: relative;
+    gap: 12px;
+    padding: 6px 0 5px;
   }
-  .tabs button:after,
+  .tabs strong {
+    font-size: clamp(11px, 3.32vw, 14px);
+    letter-spacing: -0.035em;
+  }
+  .tabs button:after {
+    width: 7px;
+    height: 7px;
+  }
   .tabs:after {
     display: none;
   }
-  .tabs button[aria-pressed="true"] {
-    background: #ffd089;
-    color: #211a1a;
+  /* Size the touch targets to their labels and join adjacent markers. */
+  .tabs button:before {
+    content: "";
+    position: absolute;
+    bottom: 8px;
+    height: 1px;
+    background: #a5bde276;
+    inset-inline: 0;
+    z-index: -1;
+  }
+  .tabs button:first-child:before {
+    left: 50%;
+  }
+  .tabs button:last-child:before {
+    right: 50%;
   }
   .mobile-caption {
     width: 94%;
   }
 
   #features {
-    gap: 34px;
+    gap: 32px;
     padding-top: 36px;
   }
   #features article {
-    display: block;
-    text-align: center;
+    grid-template-columns: 1fr 96px;
+    gap: 6px;
   }
-  .illustration {
-    margin: 0 auto 14px;
-    width: min(100%, 240px);
+  #features h3 {
+    grid-row: 1;
+    align-self: center;
   }
   #features p {
-    margin: 10px auto 0;
+    grid-column: 1/-1;
+    max-width: none;
+    font-size: 16px;
   }
-  .size-track {
-    --step: 4cqw;
-    --gap: 3px;
+  .illustration {
+    grid-area: 1/2;
+    width: 128px;
+    max-width: none;
+    justify-self: center;
   }
   .size-track:has(.tiny) {
     margin-bottom: 24px;
   }
-  .size-track:has(.large) {
-    height: calc(13 * var(--step));
+  .storage-layout {
+    padding-block: 44px;
   }
   .bar-title {
     font-size: 15px;
@@ -1781,6 +1802,23 @@ main section:not(#home) h2 {
 }
 
 @media (max-width: 370px) {
+  #get-version svg {
+    display: none;
+  }
+  .jump-label #versions {
+    font-size: 13px;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  #features h3 {
+    font-size: 19px;
+  }
+  #features article {
+    grid-template-columns: 1fr 74px;
+  }
+  .illustration {
+    width: 106px;
+  }
   .intro .actions .primary svg {
     display: none;
   }
@@ -1799,11 +1837,12 @@ main section:not(#home) h2 {
   .journal-header {
     gap: 10px 14px;
   }
+
   .metadata {
     row-gap: 6px;
   }
   .release-info {
-    padding-bottom: 28px;
+    padding-bottom: 18px;
   }
 }
 @media (min-width: 621px) and (max-width: 860px) {
