@@ -49,7 +49,8 @@ function expiry() {
   }
   const minutes = Math.ceil((clip.expires - Date.now()) / 60000);
   const time = minutes > 60 ? Math.floor(minutes / 60) + 'h ' + minutes % 60 + 'm' : minutes + 'm';
-  $('#expiry').textContent = minutes > 0 ? 'Litterbox · Expires in ' + time : 'Litterbox · May have expired';
+  const label = clip.provider === 'r2' ? 'Timeline' : 'Litterbox';
+  $('#expiry').textContent = minutes > 0 ? label + ' · Expires in ' + time : label + ' · May have expired';
 }
 
 function showUploader() {
